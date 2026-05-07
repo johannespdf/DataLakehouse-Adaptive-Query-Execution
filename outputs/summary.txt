@@ -1,0 +1,38 @@
+=== ROW COUNTS ===
+Bronze:
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/05/01 18:52:20 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/05/01 18:52:22 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/05/01 18:52:22 WARN Utils: Service 'SparkUI' could not bind on port 4041. Attempting port 4042.
+26/05/01 18:52:23 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+26/05/01 18:52:23 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+26/05/01 18:52:23 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+Spark Web UI available at http://e5053de8fbbd:4042
+Spark master: local[*], Application Id: local-1777661542973
+214486
+Time taken: 10.862 seconds, Fetched 1 row(s)
+Silver:
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/05/01 18:52:39 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/05/01 18:52:40 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/05/01 18:52:41 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+26/05/01 18:52:41 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+26/05/01 18:52:41 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+Spark Web UI available at http://e5053de8fbbd:4041
+Spark master: local[*], Application Id: local-1777661560884
+214486
+Time taken: 6.113 seconds, Fetched 1 row(s)
+Gold:
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/05/01 18:52:51 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/05/01 18:52:53 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/05/01 18:52:54 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+26/05/01 18:52:54 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+26/05/01 18:52:54 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+Spark Web UI available at http://e5053de8fbbd:4041
+Spark master: local[*], Application Id: local-1777661573636
+143174
+Time taken: 6.303 seconds, Fetched 1 row(s)

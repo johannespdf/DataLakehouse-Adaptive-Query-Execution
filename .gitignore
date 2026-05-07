@@ -188,4 +188,13 @@ warehouse
 notebooks
 !spark/notebooks
 
+# Sample data (large files)
+data/*.parquet
+data/*.json
+data/*.csv
+
+# Airflow
+airflow/logs/
+airflow/.env
+
 .vscode

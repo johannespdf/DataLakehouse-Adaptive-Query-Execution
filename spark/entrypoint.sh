@@ -17,8 +17,11 @@
 # specific language governing permissions and limitations
 # under the License.
 
-start-master.sh -p 7077
-start-worker.sh spark://spark-iceberg:7077
+export SPARK_MASTER_WEBUI_PORT=8090
+export SPARK_WORKER_WEBUI_PORT=8091
+
+start-master.sh -p 7077 --webui-port 8090
+start-worker.sh spark://spark-iceberg:7077 --webui-port 8091
 
 start-history-server.sh
 start-thriftserver.sh  --driver-java-options "-Dderby.system.home=/tmp/derby"

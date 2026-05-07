@@ -1,0 +1,30 @@
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/05/01 18:52:19 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/05/01 18:52:22 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/05/01 18:52:23 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+26/05/01 18:52:23 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+26/05/01 18:52:23 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+Spark Web UI available at http://e5053de8fbbd:4041
+Spark master: local[*], Application Id: local-1777661542940
+Universal Technical Institute of Arizona Inc	Private, for-profit	4706	1902	2	951.0
+Lincoln College of Technology-Denver	Private, for-profit	4706	1646	2	823.0
+Lincoln College of Technology-Grand Prairie	Private, for-profit	4706	1646	2	823.0
+Lincoln College of Technology-Indianapolis	Private, for-profit	4706	1646	2	823.0
+Lincoln College of Technology-Nashville	Private, for-profit	4706	1646	2	823.0
+Lincoln Technical Institute-Mahwah	Private, for-profit	4706	1505	1	1505.0
+Lincoln Technical Institute-South Plainfield	Private, for-profit	4706	1505	1	1505.0
+Lincoln Technical Institute-Union	Private, for-profit	4706	1505	1	1505.0
+Lincoln Technical Institute-Whitestone	Private, for-profit	4706	1505	1	1505.0
+Universal Technical Institute of California Inc	Private, for-profit	4706	1457	1	1457.0
+NASCAR Technical Institute	Private, for-profit	4706	1457	1	1457.0
+Universal Technical Institute of Illinois Inc	Private, for-profit	4706	1457	1	1457.0
+Universal Technical Institute of Massachusetts Inc	Private, for-profit	4706	1457	1	1457.0
+Universal Technical Institute-Southern California	Private, for-profit	4706	1457	1	1457.0
+Universal Technical Institute of Pennsylvania Inc	Private, for-profit	4706	1073	1	1073.0
+Universal Technical Institute of Texas Inc.	Private, for-profit	4706	1073	1	1073.0
+Universal Technical Institute-Dallas Fort Worth	Private, for-profit	4706	1073	1	1073.0
+Universal Technical Institute of Northern California Inc	Private, for-profit	4706	997	1	997.0
+Universal Technical Institute-Orlando	Private, for-profit	4706	997	1	997.0
+Universal Technical Institute-Phoenix	Private, for-profit	4706	997	1	997.0
+Time taken: 14.489 seconds, Fetched 20 row(s)

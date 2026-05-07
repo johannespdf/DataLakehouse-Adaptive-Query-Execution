@@ -1,0 +1,1122 @@
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/05/06 14:28:08 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/05/06 14:28:09 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/05/06 14:28:10 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+26/05/06 14:28:10 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+26/05/06 14:28:10 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+Spark Web UI available at http://e5053de8fbbd:4041
+Spark master: local[*], Application Id: local-1778077689787
+Time taken: 11.818 seconds
+Time taken: 0.602 seconds
+Time taken: 0.874 seconds
+Time taken: 0.041 seconds, Fetched 1 row(s)
+spark.sql.adaptive.enabled	false
+spark.sql.adaptive.coalescePartitions.enabled	false
+Time taken: 0.03 seconds, Fetched 1 row(s)
+spark.sql.adaptive.join.enabled	false
+Time taken: 0.035 seconds, Fetched 1 row(s)
+Time taken: 0.026 seconds, Fetched 1 row(s)
+spark.sql.adaptive.skewJoin.enabled	false
+Time taken: 0.38 seconds, Fetched 1 row(s)
+== Physical Plan ==
+TakeOrderedAndProject (5)
++- * HashAggregate (4)
+   +- Exchange (3)
+      +- * HashAggregate (2)
+         +- Scan csv  (1)
+
+
+(1) Scan csv 
+Output [2]: [user_id#18, amount#22]
+Batched: false
+Location: InMemoryFileIndex [file:/tmp/benchmark/csv/events]
+ReadSchema: struct<user_id:int,amount:double>
+
+(2) HashAggregate [codegen id : 1]
+Input [2]: [user_id#18, amount#22]
+Keys [1]: [user_id#18]
+Functions [3]: [partial_count(1), partial_sum(amount#22), partial_avg(amount#22)]
+Aggregate Attributes [4]: [count#148L, sum#149, sum#150, count#151L]
+Results [5]: [user_id#18, count#152L, sum#153, sum#154, count#155L]
+
+(3) Exchange
+Input [5]: [user_id#18, count#152L, sum#153, sum#154, count#155L]
+Arguments: hashpartitioning(user_id#18, 200), ENSURE_REQUIREMENTS, [plan_id=121]
+
+(4) HashAggregate [codegen id : 2]
+Input [5]: [user_id#18, count#152L, sum#153, sum#154, count#155L]
+Keys [1]: [user_id#18]
+Functions [3]: [count(1), sum(amount#22), avg(amount#22)]
+Aggregate Attributes [3]: [count(1)#145L, sum(amount#22)#146, avg(amount#22)#147]
+Results [4]: [user_id#18, count(1)#145L AS event_count#137L, sum(amount#22)#146 AS total_amount#138, avg(amount#22)#147 AS avg_amount#139]
+
+(5) TakeOrderedAndProject
+Input [4]: [user_id#18, event_count#137L, total_amount#138, avg_amount#139]
+Arguments: 20, [total_amount#138 DESC NULLS LAST], [user_id#18, event_count#137L, total_amount#138, avg_amount#139]
+
+
+1	100000	2.5005567279999875E7	250.05567279999875
+32	5000	1277189.5100000007	255.43790200000015
+71	5000	1265758.059999999	253.15161199999977
+12	5000	1261655.1500000001	252.33103000000003
+22	5000	1261334.8700000008	252.26697400000018
+31	5000	1258504.5100000002	251.70090200000004
+41	5000	1253544.7999999996	250.7089599999999
+52	5000	1251408.9199999997	250.28178399999993
+92	5000	1251384.1000000015	250.2768200000003
+101	5000	1250514.2899999996	250.1028579999999
+62	5000	1249997.4699999997	249.99949399999994
+21	5000	1249349.5900000008	249.86991800000015
+11	5000	1246729.280000001	249.3458560000002
+81	5000	1245972.3399999996	249.19446799999992
+82	5000	1245255.4999999998	249.05109999999996
+61	5000	1244154.3299999991	248.83086599999982
+42	5000	1240756.920000001	248.1513840000002
+72	5000	1240582.0	248.1164
+91	5000	1240530.460000001	248.1060920000002
+102	5000	1240308.679999999	248.0617359999998
+Time taken: 6.843 seconds, Fetched 20 row(s)
+Time taken: 0.248 seconds, Fetched 1 row(s)
+== Physical Plan ==
+TakeOrderedAndProject (11)
++- * HashAggregate (10)
+   +- Exchange (9)
+      +- * HashAggregate (8)
+         +- * Project (7)
+            +- * BroadcastHashJoin Inner BuildRight (6)
+               :- * Filter (2)
+               :  +- Scan csv  (1)
+               +- BroadcastExchange (5)
+                  +- * Filter (4)
+                     +- Scan csv  (3)
+
+
+(1) Scan csv 
+Output [3]: [event_id#17, user_id#18, amount#22]
+Batched: false
+Location: InMemoryFileIndex [file:/tmp/benchmark/csv/events]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<event_id:int,user_id:int,amount:double>
+
+(2) Filter [codegen id : 2]
+Input [3]: [event_id#17, user_id#18, amount#22]
+Condition : isnotnull(user_id#18)
+
+(3) Scan csv 
+Output [3]: [user_id#50, region#53, tier#55]
+Batched: false
+Location: InMemoryFileIndex [file:/tmp/benchmark/csv/users]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:int,region:string,tier:string>
+
+(4) Filter [codegen id : 1]
+Input [3]: [user_id#50, region#53, tier#55]
+Condition : isnotnull(user_id#50)
+
+(5) BroadcastExchange
+Input [3]: [user_id#50, region#53, tier#55]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=221]
+
+(6) BroadcastHashJoin [codegen id : 2]
+Left keys [1]: [user_id#18]
+Right keys [1]: [user_id#50]
+Join type: Inner
+Join condition: None
+
+(7) Project [codegen id : 2]
+Output [5]: [event_id#17, amount#22, user_id#50, region#53, tier#55]
+Input [6]: [event_id#17, user_id#18, amount#22, user_id#50, region#53, tier#55]
+
+(8) HashAggregate [codegen id : 2]
+Input [5]: [event_id#17, amount#22, user_id#50, region#53, tier#55]
+Keys [3]: [user_id#50, region#53, tier#55]
+Functions [2]: [partial_count(event_id#17), partial_sum(amount#22)]
+Aggregate Attributes [2]: [count#191L, sum#192]
+Results [5]: [user_id#50, region#53, tier#55, count#193L, sum#194]
+
+(9) Exchange
+Input [5]: [user_id#50, region#53, tier#55, count#193L, sum#194]
+Arguments: hashpartitioning(user_id#50, region#53, tier#55, 200), ENSURE_REQUIREMENTS, [plan_id=227]
+
+(10) HashAggregate [codegen id : 3]
+Input [5]: [user_id#50, region#53, tier#55, count#193L, sum#194]
+Keys [3]: [user_id#50, region#53, tier#55]
+Functions [2]: [count(event_id#17), sum(amount#22)]
+Aggregate Attributes [2]: [count(event_id#17)#189L, sum(amount#22)#190]
+Results [5]: [user_id#50, region#53, tier#55, count(event_id#17)#189L AS total_events#182L, sum(amount#22)#190 AS total_spent#183]
+
+(11) TakeOrderedAndProject
+Input [5]: [user_id#50, region#53, tier#55, total_events#182L, total_spent#183]
+Arguments: 20, [total_spent#183 DESC NULLS LAST], [user_id#50, region#53, tier#55, total_events#182L, total_spent#183]
+
+
+1	us-east	premium	100000	2.5005567279999875E7
+32	us-east	enterprise	5000	1277189.5100000007
+71	us-east	enterprise	5000	1265758.059999999
+12	us-east	free	5000	1261655.1500000001
+22	us-east	premium	5000	1261334.8700000008
+31	us-east	premium	5000	1258504.5100000002
+41	us-east	enterprise	5000	1253544.7999999996
+52	us-east	premium	5000	1251408.9199999997
+92	us-east	enterprise	5000	1251384.1000000015
+101	us-east	enterprise	5000	1250514.2899999996
+62	us-east	enterprise	5000	1249997.4699999997
+21	us-east	free	5000	1249349.5900000008
+11	us-east	enterprise	5000	1246729.280000001
+81	us-east	free	5000	1245972.3399999996
+82	us-east	premium	5000	1245255.4999999998
+61	us-east	premium	5000	1244154.3299999991
+42	us-east	free	5000	1240756.920000001
+72	us-east	free	5000	1240582.0
+91	us-east	premium	5000	1240530.460000001
+102	us-east	free	5000	1240308.679999999
+Time taken: 4.582 seconds, Fetched 20 row(s)
+Time taken: 0.267 seconds, Fetched 1 row(s)
+== Physical Plan ==
+TakeOrderedAndProject (20)
++- * HashAggregate (19)
+   +- Exchange (18)
+      +- * HashAggregate (17)
+         +- * HashAggregate (16)
+            +- Exchange (15)
+               +- * HashAggregate (14)
+                  +- * Project (13)
+                     +- * BroadcastHashJoin Inner BuildRight (12)
+                        :- * Project (8)
+                        :  +- * BroadcastHashJoin Inner BuildRight (7)
+                        :     :- * Project (3)
+                        :     :  +- * Filter (2)
+                        :     :     +- Scan csv  (1)
+                        :     +- BroadcastExchange (6)
+                        :        +- * Filter (5)
+                        :           +- Scan csv  (4)
+                        +- BroadcastExchange (11)
+                           +- * Filter (10)
+                              +- Scan csv  (9)
+
+
+(1) Scan csv 
+Output [4]: [user_id#18, product_id#19, event_type#20, amount#22]
+Batched: false
+Location: InMemoryFileIndex [file:/tmp/benchmark/csv/events]
+PushedFilters: [IsNotNull(event_type), EqualTo(event_type,purchase), IsNotNull(user_id), IsNotNull(product_id)]
+ReadSchema: struct<user_id:int,product_id:int,event_type:string,amount:double>
+
+(2) Filter [codegen id : 3]
+Input [4]: [user_id#18, product_id#19, event_type#20, amount#22]
+Condition : (((isnotnull(event_type#20) AND (event_type#20 = purchase)) AND isnotnull(user_id#18)) AND isnotnull(product_id#19))
+
+(3) Project [codegen id : 3]
+Output [3]: [user_id#18, product_id#19, amount#22]
+Input [4]: [user_id#18, product_id#19, event_type#20, amount#22]
+
+(4) Scan csv 
+Output [2]: [user_id#50, region#53]
+Batched: false
+Location: InMemoryFileIndex [file:/tmp/benchmark/csv/users]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:int,region:string>
+
+(5) Filter [codegen id : 1]
+Input [2]: [user_id#50, region#53]
+Condition : isnotnull(user_id#50)
+
+(6) BroadcastExchange
+Input [2]: [user_id#50, region#53]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=426]
+
+(7) BroadcastHashJoin [codegen id : 3]
+Left keys [1]: [user_id#18]
+Right keys [1]: [user_id#50]
+Join type: Inner
+Join condition: None
+
+(8) Project [codegen id : 3]
+Output [4]: [user_id#18, product_id#19, amount#22, region#53]
+Input [5]: [user_id#18, product_id#19, amount#22, user_id#50, region#53]
+
+(9) Scan csv 
+Output [3]: [product_id#81, product_name#82, category#83]
+Batched: false
+Location: InMemoryFileIndex [file:/tmp/benchmark/csv/products]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:int,product_name:string,category:string>
+
+(10) Filter [codegen id : 2]
+Input [3]: [product_id#81, product_name#82, category#83]
+Condition : isnotnull(product_id#81)
+
+(11) BroadcastExchange
+Input [3]: [product_id#81, product_name#82, category#83]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=433]
+
+(12) BroadcastHashJoin [codegen id : 3]
+Left keys [1]: [product_id#19]
+Right keys [1]: [product_id#81]
+Join type: Inner
+Join condition: None
+
+(13) Project [codegen id : 3]
+Output [5]: [user_id#18, amount#22, region#53, product_name#82, category#83]
+Input [7]: [user_id#18, product_id#19, amount#22, region#53, product_id#81, product_name#82, category#83]
+
+(14) HashAggregate [codegen id : 3]
+Input [5]: [user_id#18, amount#22, region#53, product_name#82, category#83]
+Keys [4]: [category#83, product_name#82, region#53, user_id#18]
+Functions [2]: [partial_count(1), partial_sum(amount#22)]
+Aggregate Attributes [2]: [count(1)#226L, sum(amount#22)#227]
+Results [6]: [category#83, product_name#82, region#53, user_id#18, count#230L, sum#232]
+
+(15) Exchange
+Input [6]: [category#83, product_name#82, region#53, user_id#18, count#230L, sum#232]
+Arguments: hashpartitioning(category#83, product_name#82, region#53, user_id#18, 200), ENSURE_REQUIREMENTS, [plan_id=439]
+
+(16) HashAggregate [codegen id : 4]
+Input [6]: [category#83, product_name#82, region#53, user_id#18, count#230L, sum#232]
+Keys [4]: [category#83, product_name#82, region#53, user_id#18]
+Functions [2]: [merge_count(1), merge_sum(amount#22)]
+Aggregate Attributes [2]: [count(1)#226L, sum(amount#22)#227]
+Results [6]: [category#83, product_name#82, region#53, user_id#18, count#230L, sum#232]
+
+(17) HashAggregate [codegen id : 4]
+Input [6]: [category#83, product_name#82, region#53, user_id#18, count#230L, sum#232]
+Keys [3]: [category#83, product_name#82, region#53]
+Functions [3]: [merge_count(1), merge_sum(amount#22), partial_count(distinct user_id#18)]
+Aggregate Attributes [3]: [count(1)#226L, sum(amount#22)#227, count(user_id#18)#228L]
+Results [6]: [category#83, product_name#82, region#53, count#230L, sum#232, count#235L]
+
+(18) Exchange
+Input [6]: [category#83, product_name#82, region#53, count#230L, sum#232, count#235L]
+Arguments: hashpartitioning(category#83, product_name#82, region#53, 200), ENSURE_REQUIREMENTS, [plan_id=444]
+
+(19) HashAggregate [codegen id : 5]
+Input [6]: [category#83, product_name#82, region#53, count#230L, sum#232, count#235L]
+Keys [3]: [category#83, product_name#82, region#53]
+Functions [3]: [count(1), sum(amount#22), count(distinct user_id#18)]
+Aggregate Attributes [3]: [count(1)#226L, sum(amount#22)#227, count(user_id#18)#228L]
+Results [6]: [category#83, product_name#82, region#53, count(1)#226L AS event_count#218L, sum(amount#22)#227 AS revenue#219, count(user_id#18)#228L AS unique_users#220L]
+
+(20) TakeOrderedAndProject
+Input [6]: [category#83, product_name#82, region#53, event_count#218L, revenue#219, unique_users#220L]
+Arguments: 30, [revenue#219 DESC NULLS LAST], [category#83, product_name#82, region#53, event_count#218L, revenue#219, unique_users#220L]
+
+
+Clothing	Product_6	us-east	5000	1265040.4100000008	1
+Home	Product_12	us-east	5000	1249349.5900000008	1
+Home	Product_22	us-east	5000	1245972.3399999996	1
+Home	Product_2	us-east	5000	1244154.3299999991	1
+Clothing	Product_16	us-east	5000	1239370.19	1
+Books	Product_24	us-east	1000	255643.96000000008	2
+Books	Product_4	us-east	1000	254016.88	2
+Electronics	Product_20	us-east	1000	251241.81	2
+Sports	Product_8	us-east	1000	248687.72999999998	2
+Books	Product_4	us-west	500	131040.44000000009	1
+Books	Product_24	us-west	500	128632.92000000004	1
+Sports	Product_18	eu-west	500	128292.5	1
+Books	Product_24	eu-west	500	127492.92999999995	1
+Sports	Product_18	us-west	500	127394.83000000003	1
+Sports	Product_18	eu-east	500	126983.89000000001	1
+Electronics	Product_10	us-east	500	126634.11000000003	1
+Books	Product_14	us-east	500	125762.58000000003	1
+Books	Product_14	eu-west	500	124893.70000000001	1
+Electronics	Product_10	eu-west	500	124753.58999999998	1
+Electronics	Product_10	eu-east	500	124320.87	1
+Electronics	Product_10	us-west	500	123958.29999999999	1
+Books	Product_4	eu-west	500	123852.01999999996	1
+Books	Product_14	us-west	500	123619.52000000002	1
+Sports	Product_8	eu-west	500	122590.85999999999	1
+Electronics	Product_20	eu-west	500	122543.80000000003	1
+Sports	Product_18	us-east	500	122230.24	1
+Sports	Product_8	us-west	500	121626.16000000002	1
+Electronics	Product_20	us-west	500	120957.21000000002	1
+Books	Product_14	eu-east	500	120372.33000000002	1
+Time taken: 6.346 seconds, Fetched 29 row(s)
+== Physical Plan ==
+TakeOrderedAndProject (10)
++- Window (9)
+   +- * Sort (8)
+      +- Exchange (7)
+         +- Window (6)
+            +- Window (5)
+               +- * Sort (4)
+                  +- Exchange (3)
+                     +- * Filter (2)
+                        +- Scan csv  (1)
+
+
+(1) Scan csv 
+Output [4]: [user_id#18, event_type#20, event_ts#21, amount#22]
+Batched: false
+Location: InMemoryFileIndex [file:/tmp/benchmark/csv/events]
+PushedFilters: [IsNotNull(amount), GreaterThan(amount,50.0)]
+ReadSchema: struct<user_id:int,event_type:string,event_ts:string,amount:double>
+
+(2) Filter [codegen id : 1]
+Input [4]: [user_id#18, event_type#20, event_ts#21, amount#22]
+Condition : (isnotnull(amount#22) AND (amount#22 > 50.0))
+
+(3) Exchange
+Input [4]: [user_id#18, event_type#20, event_ts#21, amount#22]
+Arguments: hashpartitioning(user_id#18, 200), ENSURE_REQUIREMENTS, [plan_id=684]
+
+(4) Sort [codegen id : 2]
+Input [4]: [user_id#18, event_type#20, event_ts#21, amount#22]
+Arguments: [user_id#18 ASC NULLS FIRST, event_ts#21 ASC NULLS FIRST], false, 0
+
+(5) Window
+Input [4]: [user_id#18, event_type#20, event_ts#21, amount#22]
+Arguments: [sum(amount#22) windowspecdefinition(user_id#18, event_ts#21 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, unboundedpreceding$(), currentrow$())) AS running_total#278], [user_id#18], [event_ts#21 ASC NULLS FIRST]
+
+(6) Window
+Input [5]: [user_id#18, event_type#20, event_ts#21, amount#22, running_total#278]
+Arguments: [count(1) windowspecdefinition(user_id#18, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS user_event_count#279L], [user_id#18]
+
+(7) Exchange
+Input [6]: [user_id#18, event_type#20, event_ts#21, amount#22, running_total#278, user_event_count#279L]
+Arguments: hashpartitioning(event_type#20, 200), ENSURE_REQUIREMENTS, [plan_id=690]
+
+(8) Sort [codegen id : 3]
+Input [6]: [user_id#18, event_type#20, event_ts#21, amount#22, running_total#278, user_event_count#279L]
+Arguments: [event_type#20 ASC NULLS FIRST], false, 0
+
+(9) Window
+Input [6]: [user_id#18, event_type#20, event_ts#21, amount#22, running_total#278, user_event_count#279L]
+Arguments: [avg(amount#22) windowspecdefinition(event_type#20, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS event_type_avg#280], [event_type#20]
+
+(10) TakeOrderedAndProject
+Input [7]: [user_id#18, event_type#20, event_ts#21, amount#22, running_total#278, user_event_count#279L, event_type_avg#280]
+Arguments: 100, [user_id#18 ASC NULLS FIRST, event_ts#21 ASC NULLS FIRST], [user_id#18, event_type#20, amount#22, event_ts#21, running_total#278, user_event_count#279L, event_type_avg#280]
+
+
+Time taken: 0.193 seconds, Fetched 1 row(s)
+1	page_view	475.56	NULL	2.475575635000004E7	89984	274.81016956081174
+1	add_to_cart	123.14	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	165.12	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	203.5	NULL	2.475575635000004E7	89984	275.43565797075627
+1	purchase	185.75	NULL	2.475575635000004E7	89984	275.6185476110114
+1	add_to_cart	393.55	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	366.46	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	229.7	NULL	2.475575635000004E7	89984	275.43565797075627
+1	page_view	99.05	NULL	2.475575635000004E7	89984	274.81016956081174
+1	add_to_cart	173.04	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	496.14	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	331.11	NULL	2.475575635000004E7	89984	275.43565797075627
+1	purchase	76.84	NULL	2.475575635000004E7	89984	275.6185476110114
+1	add_to_cart	490.24	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	233.05	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	384.08	NULL	2.475575635000004E7	89984	275.43565797075627
+1	page_view	198.87	NULL	2.475575635000004E7	89984	274.81016956081174
+1	add_to_cart	214.81	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	67.69	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	207.8	NULL	2.475575635000004E7	89984	275.43565797075627
+1	purchase	258.41	NULL	2.475575635000004E7	89984	275.6185476110114
+1	add_to_cart	148.9	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	58.53	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	141.58	NULL	2.475575635000004E7	89984	275.43565797075627
+1	page_view	147.71	NULL	2.475575635000004E7	89984	274.81016956081174
+1	add_to_cart	333.36	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	98.7	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	383.34	NULL	2.475575635000004E7	89984	275.43565797075627
+1	purchase	180.15	NULL	2.475575635000004E7	89984	275.6185476110114
+1	add_to_cart	367.13	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	100.65	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	367.76	NULL	2.475575635000004E7	89984	275.43565797075627
+1	page_view	266.76	NULL	2.475575635000004E7	89984	274.81016956081174
+1	add_to_cart	369.75	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	87.95	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	422.31	NULL	2.475575635000004E7	89984	275.43565797075627
+1	purchase	148.16	NULL	2.475575635000004E7	89984	275.6185476110114
+1	add_to_cart	378.57	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	459.68	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	448.8	NULL	2.475575635000004E7	89984	275.43565797075627
+1	page_view	138.62	NULL	2.475575635000004E7	89984	274.81016956081174
+1	add_to_cart	370.39	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	386.79	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	461.65	NULL	2.475575635000004E7	89984	275.43565797075627
+1	purchase	443.77	NULL	2.475575635000004E7	89984	275.6185476110114
+1	add_to_cart	360.42	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	138.89	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	318.64	NULL	2.475575635000004E7	89984	275.43565797075627
+1	page_view	119.37	NULL	2.475575635000004E7	89984	274.81016956081174
+1	add_to_cart	189.55	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	186.75	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	218.72	NULL	2.475575635000004E7	89984	275.43565797075627
+1	purchase	297.88	NULL	2.475575635000004E7	89984	275.6185476110114
+1	add_to_cart	490.15	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	250.68	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	179.58	NULL	2.475575635000004E7	89984	275.43565797075627
+1	page_view	349.93	NULL	2.475575635000004E7	89984	274.81016956081174
+1	add_to_cart	388.15	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	379.92	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	498.75	NULL	2.475575635000004E7	89984	275.43565797075627
+1	purchase	76.43	NULL	2.475575635000004E7	89984	275.6185476110114
+1	add_to_cart	55.63	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	405.71	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	192.55	NULL	2.475575635000004E7	89984	275.43565797075627
+1	page_view	410.48	NULL	2.475575635000004E7	89984	274.81016956081174
+1	add_to_cart	241.91	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	71.51	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	316.42	NULL	2.475575635000004E7	89984	275.43565797075627
+1	purchase	273.7	NULL	2.475575635000004E7	89984	275.6185476110114
+1	add_to_cart	196.96	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	332.57	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	395.04	NULL	2.475575635000004E7	89984	275.43565797075627
+1	page_view	63.71	NULL	2.475575635000004E7	89984	274.81016956081174
+1	add_to_cart	140.14	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	173.1	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	334.53	NULL	2.475575635000004E7	89984	275.43565797075627
+1	purchase	164.65	NULL	2.475575635000004E7	89984	275.6185476110114
+1	add_to_cart	488.02	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	409.04	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	359.54	NULL	2.475575635000004E7	89984	275.43565797075627
+1	page_view	279.94	NULL	2.475575635000004E7	89984	274.81016956081174
+1	add_to_cart	146.17	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	75.64	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	321.38	NULL	2.475575635000004E7	89984	275.43565797075627
+1	purchase	168.16	NULL	2.475575635000004E7	89984	275.6185476110114
+1	add_to_cart	218.88	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	178.85	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	463.19	NULL	2.475575635000004E7	89984	275.43565797075627
+1	page_view	420.63	NULL	2.475575635000004E7	89984	274.81016956081174
+1	add_to_cart	164.08	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	249.02	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	444.23	NULL	2.475575635000004E7	89984	275.43565797075627
+1	purchase	450.62	NULL	2.475575635000004E7	89984	275.6185476110114
+1	add_to_cart	91.64	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	464.34	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	131.98	NULL	2.475575635000004E7	89984	275.43565797075627
+1	page_view	346.91	NULL	2.475575635000004E7	89984	274.81016956081174
+1	add_to_cart	478.56	NULL	2.475575635000004E7	89984	275.43565797075627
+1	click	313.03	NULL	2.475575635000004E7	89984	274.56916287380693
+1	add_to_cart	418.04	NULL	2.475575635000004E7	89984	275.43565797075627
+Time taken: 13.137 seconds, Fetched 100 row(s)
+== Physical Plan ==
+* Sort (8)
++- Exchange (7)
+   +- * HashAggregate (6)
+      +- Exchange (5)
+         +- * HashAggregate (4)
+            +- * Project (3)
+               +- * Filter (2)
+                  +- Scan csv  (1)
+
+
+(1) Scan csv 
+Output [4]: [event_type#20, event_ts#21, amount#22, region#23]
+Batched: false
+Location: InMemoryFileIndex [file:/tmp/benchmark/csv/events]
+PushedFilters: [IsNotNull(event_ts), IsNotNull(amount), GreaterThanOrEqual(amount,10.0), LessThanOrEqual(amount,200.0)]
+ReadSchema: struct<event_type:string,event_ts:string,amount:double,region:string>
+
+(2) Filter [codegen id : 1]
+Input [4]: [event_type#20, event_ts#21, amount#22, region#23]
+Condition : (((((isnotnull(event_ts#21) AND isnotnull(amount#22)) AND (cast(event_ts#21 as timestamp) >= 2025-06-01 00:00:00)) AND (cast(event_ts#21 as timestamp) < 2025-09-01 00:00:00)) AND (amount#22 >= 10.0)) AND (amount#22 <= 200.0))
+
+(3) Project [codegen id : 1]
+Output [3]: [event_type#20, amount#22, region#23]
+Input [4]: [event_type#20, event_ts#21, amount#22, region#23]
+
+(4) HashAggregate [codegen id : 1]
+Input [3]: [event_type#20, amount#22, region#23]
+Keys [2]: [region#23, event_type#20]
+Functions [4]: [partial_count(1), partial_sum(amount#22), partial_min(amount#22), partial_max(amount#22)]
+Aggregate Attributes [4]: [count#1119L, sum#1120, min#1121, max#1122]
+Results [6]: [region#23, event_type#20, count#1123L, sum#1124, min#1125, max#1126]
+
+(5) Exchange
+Input [6]: [region#23, event_type#20, count#1123L, sum#1124, min#1125, max#1126]
+Arguments: hashpartitioning(region#23, event_type#20, 200), ENSURE_REQUIREMENTS, [plan_id=814]
+
+(6) HashAggregate [codegen id : 2]
+Input [6]: [region#23, event_type#20, count#1123L, sum#1124, min#1125, max#1126]
+Keys [2]: [region#23, event_type#20]
+Functions [4]: [count(1), sum(amount#22), min(amount#22), max(amount#22)]
+Aggregate Attributes [4]: [count(1)#1115L, sum(amount#22)#1116, min(amount#22)#1117, max(amount#22)#1118]
+Results [6]: [region#23, event_type#20, count(1)#1115L AS cnt#1106L, sum(amount#22)#1116 AS total#1107, min(amount#22)#1117 AS min_amt#1108, max(amount#22)#1118 AS max_amt#1109]
+
+(7) Exchange
+Input [6]: [region#23, event_type#20, cnt#1106L, total#1107, min_amt#1108, max_amt#1109]
+Arguments: rangepartitioning(cnt#1106L DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=818]
+
+(8) Sort [codegen id : 3]
+Input [6]: [region#23, event_type#20, cnt#1106L, total#1107, min_amt#1108, max_amt#1109]
+Arguments: [cnt#1106L DESC NULLS LAST], true, 0
+
+
+Time taken: 1.229 seconds, Fetched 1 row(s)
+Time taken: 5.29 seconds
+Time taken: 0.013 seconds, Fetched 1 row(s)
+spark.sql.adaptive.enabled	true
+spark.sql.adaptive.coalescePartitions.enabled	true
+Time taken: 0.011 seconds, Fetched 1 row(s)
+Time taken: 0.01 seconds, Fetched 1 row(s)
+spark.sql.adaptive.coalescePartitions.minPartitionSize	16MB
+spark.sql.adaptive.join.enabled	true
+Time taken: 0.011 seconds, Fetched 1 row(s)
+spark.sql.adaptive.skewJoin.enabled	true
+Time taken: 0.011 seconds, Fetched 1 row(s)
+spark.sql.adaptive.skewJoin.skewedPartitionFactor	5.0
+Time taken: 0.012 seconds, Fetched 1 row(s)
+spark.sql.adaptive.advisoryPartitionSizeInBytes	64MB
+Time taken: 0.011 seconds, Fetched 1 row(s)
+spark.sql.adaptive.localShuffleReader.enabled	true
+Time taken: 0.012 seconds, Fetched 1 row(s)
+Time taken: 0.206 seconds, Fetched 1 row(s)
+== Physical Plan ==
+AdaptiveSparkPlan (6)
++- TakeOrderedAndProject (5)
+   +- HashAggregate (4)
+      +- Exchange (3)
+         +- HashAggregate (2)
+            +- Scan csv  (1)
+
+
+(1) Scan csv 
+Output [2]: [user_id#18, amount#22]
+Batched: false
+Location: InMemoryFileIndex [file:/tmp/benchmark/csv/events]
+ReadSchema: struct<user_id:int,amount:double>
+
+(2) HashAggregate
+Input [2]: [user_id#18, amount#22]
+Keys [1]: [user_id#18]
+Functions [3]: [partial_count(1), partial_sum(amount#22), partial_avg(amount#22)]
+Aggregate Attributes [4]: [count#1262L, sum#1263, sum#1264, count#1265L]
+Results [5]: [user_id#18, count#1266L, sum#1267, sum#1268, count#1269L]
+
+(3) Exchange
+Input [5]: [user_id#18, count#1266L, sum#1267, sum#1268, count#1269L]
+Arguments: hashpartitioning(user_id#18, 200), ENSURE_REQUIREMENTS, [plan_id=960]
+
+(4) HashAggregate
+Input [5]: [user_id#18, count#1266L, sum#1267, sum#1268, count#1269L]
+Keys [1]: [user_id#18]
+Functions [3]: [count(1), sum(amount#22), avg(amount#22)]
+Aggregate Attributes [3]: [count(1)#1259L, sum(amount#22)#1260, avg(amount#22)#1261]
+Results [4]: [user_id#18, count(1)#1259L AS event_count#1251L, sum(amount#22)#1260 AS total_amount#1252, avg(amount#22)#1261 AS avg_amount#1253]
+
+(5) TakeOrderedAndProject
+Input [4]: [user_id#18, event_count#1251L, total_amount#1252, avg_amount#1253]
+Arguments: 20, [total_amount#1252 DESC NULLS LAST], [user_id#18, event_count#1251L, total_amount#1252, avg_amount#1253]
+
+(6) AdaptiveSparkPlan
+Output [4]: [user_id#18, event_count#1251L, total_amount#1252, avg_amount#1253]
+Arguments: isFinalPlan=false
+
+
+1	100000	2.5005567279999875E7	250.05567279999875
+32	5000	1277189.5100000007	255.43790200000015
+71	5000	1265758.059999999	253.15161199999977
+12	5000	1261655.1500000001	252.33103000000003
+22	5000	1261334.8700000008	252.26697400000018
+Time taken: 3.489 seconds, Fetched 20 row(s)
+31	5000	1258504.5100000002	251.70090200000004
+41	5000	1253544.7999999996	250.7089599999999
+52	5000	1251408.9199999997	250.28178399999993
+92	5000	1251384.1000000015	250.2768200000003
+101	5000	1250514.2899999996	250.1028579999999
+62	5000	1249997.4699999997	249.99949399999994
+21	5000	1249349.5900000008	249.86991800000015
+11	5000	1246729.280000001	249.3458560000002
+81	5000	1245972.3399999996	249.19446799999992
+82	5000	1245255.4999999998	249.05109999999996
+61	5000	1244154.3299999991	248.83086599999982
+42	5000	1240756.920000001	248.1513840000002
+72	5000	1240582.0	248.1164
+91	5000	1240530.460000001	248.1060920000002
+102	5000	1240308.679999999	248.0617359999998
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- TakeOrderedAndProject (11)
+   +- HashAggregate (10)
+      +- Exchange (9)
+         +- HashAggregate (8)
+            +- Project (7)
+               +- BroadcastHashJoin Inner BuildRight (6)
+                  :- Filter (2)
+                  :  +- Scan csv  (1)
+                  +- BroadcastExchange (5)
+                     +- Filter (4)
+                        +- Scan csv  (3)
+
+
+(1) Scan csv 
+Output [3]: [event_id#17, user_id#18, amount#22]
+Batched: false
+Location: InMemoryFileIndex [file:/tmp/benchmark/csv/events]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<event_id:int,user_id:int,amount:double>
+
+(2) Filter
+Input [3]: [event_id#17, user_id#18, amount#22]
+Condition : isnotnull(user_id#18)
+
+(3) Scan csv 
+Output [3]: [user_id#50, region#53, tier#55]
+Batched: false
+Location: InMemoryFileIndex [file:/tmp/benchmark/csv/users]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:int,region:string,tier:string>
+
+(4) Filter
+Input [3]: [user_id#50, region#53, tier#55]
+Condition : isnotnull(user_id#50)
+
+(5) BroadcastExchange
+Input [3]: [user_id#50, region#53, tier#55]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=1053]
+
+(6) BroadcastHashJoin
+Left keys [1]: [user_id#18]
+Right keys [1]: [user_id#50]
+Join type: Inner
+Join condition: None
+
+(7) Project
+Output [5]: [event_id#17, amount#22, user_id#50, region#53, tier#55]
+Input [6]: [event_id#17, user_id#18, amount#22, user_id#50, region#53, tier#55]
+
+(8) HashAggregate
+Input [5]: [event_id#17, amount#22, user_id#50, region#53, tier#55]
+Keys [3]: [user_id#50, region#53, tier#55]
+Functions [2]: [partial_count(event_id#17), partial_sum(amount#22)]
+Aggregate Attributes [2]: [count#1305L, sum#1306]
+Results [5]: [user_id#50, region#53, tier#55, count#1307L, sum#1308]
+
+(9) Exchange
+Input [5]: [user_id#50, region#53, tier#55, count#1307L, sum#1308]
+Arguments: hashpartitioning(user_id#50, region#53, tier#55, 200), ENSURE_REQUIREMENTS, [plan_id=1058]
+
+(10) HashAggregate
+Input [5]: [user_id#50, region#53, tier#55, count#1307L, sum#1308]
+Keys [3]: [user_id#50, region#53, tier#55]
+Functions [2]: [count(event_id#17), sum(amount#22)]
+Aggregate Attributes [2]: [count(event_id#17)#1303L, sum(amount#22)#1304]
+Results [5]: [user_id#50, region#53, tier#55, count(event_id#17)#1303L AS total_events#1296L, sum(amount#22)#1304 AS total_spent#1297]
+
+(11) TakeOrderedAndProject
+Input [5]: [user_id#50, region#53, tier#55, total_events#1296L, total_spent#1297]
+Arguments: 20, [total_spent#1297 DESC NULLS LAST], [user_id#50, region#53, tier#55, total_events#1296L, total_spent#1297]
+
+(12) AdaptiveSparkPlan
+Output [5]: [user_id#50, region#53, tier#55, total_events#1296L, total_spent#1297]
+Arguments: isFinalPlan=false
+
+
+Time taken: 0.055 seconds, Fetched 1 row(s)
+1	us-east	premium	100000	2.5005567279999875E7
+32	us-east	enterprise	5000	1277189.5100000007
+71	us-east	enterprise	5000	1265758.059999999
+12	us-east	free	5000	1261655.1500000001
+22	us-east	premium	5000	1261334.8700000008
+31	us-east	premium	5000	1258504.5100000002
+41	us-east	enterprise	5000	1253544.7999999996
+52	us-east	premium	5000	1251408.9199999997
+92	us-east	enterprise	5000	1251384.1000000015
+101	us-east	enterprise	5000	1250514.2899999996
+62	us-east	enterprise	5000	1249997.4699999997
+21	us-east	free	5000	1249349.5900000008
+11	us-east	enterprise	5000	1246729.280000001
+81	us-east	free	5000	1245972.3399999996
+82	us-east	premium	5000	1245255.4999999998
+61	us-east	premium	5000	1244154.3299999991
+42	us-east	free	5000	1240756.920000001
+72	us-east	free	5000	1240582.0
+91	us-east	premium	5000	1240530.460000001
+102	us-east	free	5000	1240308.679999999
+Time taken: 1.286 seconds, Fetched 20 row(s)
+== Physical Plan ==
+AdaptiveSparkPlan (21)
++- TakeOrderedAndProject (20)
+   +- HashAggregate (19)
+      +- Exchange (18)
+         +- HashAggregate (17)
+            +- HashAggregate (16)
+               +- Exchange (15)
+                  +- HashAggregate (14)
+                     +- Project (13)
+                        +- BroadcastHashJoin Inner BuildRight (12)
+                           :- Project (8)
+                           :  +- BroadcastHashJoin Inner BuildRight (7)
+                           :     :- Project (3)
+                           :     :  +- Filter (2)
+                           :     :     +- Scan csv  (1)
+                           :     +- BroadcastExchange (6)
+                           :        +- Filter (5)
+                           :           +- Scan csv  (4)
+                           +- BroadcastExchange (11)
+                              +- Filter (10)
+                                 +- Scan csv  (9)
+
+
+(1) Scan csv 
+Output [4]: [user_id#18, product_id#19, event_type#20, amount#22]
+Batched: false
+Location: InMemoryFileIndex [file:/tmp/benchmark/csv/events]
+PushedFilters: [IsNotNull(event_type), EqualTo(event_type,purchase), IsNotNull(user_id), IsNotNull(product_id)]
+ReadSchema: struct<user_id:int,product_id:int,event_type:string,amount:double>
+
+(2) Filter
+Input [4]: [user_id#18, product_id#19, event_type#20, amount#22]
+Condition : (((isnotnull(event_type#20) AND (event_type#20 = purchase)) AND isnotnull(user_id#18)) AND isnotnull(product_id#19))
+
+(3) Project
+Output [3]: [user_id#18, product_id#19, amount#22]
+Input [4]: [user_id#18, product_id#19, event_type#20, amount#22]
+
+(4) Scan csv 
+Output [2]: [user_id#50, region#53]
+Batched: false
+Location: InMemoryFileIndex [file:/tmp/benchmark/csv/users]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:int,region:string>
+
+(5) Filter
+Input [2]: [user_id#50, region#53]
+Condition : isnotnull(user_id#50)
+
+(6) BroadcastExchange
+Input [2]: [user_id#50, region#53]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=1279]
+
+(7) BroadcastHashJoin
+Left keys [1]: [user_id#18]
+Right keys [1]: [user_id#50]
+Join type: Inner
+Join condition: None
+
+(8) Project
+Output [4]: [user_id#18, product_id#19, amount#22, region#53]
+Input [5]: [user_id#18, product_id#19, amount#22, user_id#50, region#53]
+
+(9) Scan csv 
+Output [3]: [product_id#81, product_name#82, category#83]
+Batched: false
+Location: InMemoryFileIndex [file:/tmp/benchmark/csv/products]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:int,product_name:string,category:string>
+
+(10) Filter
+Input [3]: [product_id#81, product_name#82, category#83]
+Condition : isnotnull(product_id#81)
+
+(11) BroadcastExchange
+Input [3]: [product_id#81, product_name#82, category#83]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=1283]
+
+(12) BroadcastHashJoin
+Left keys [1]: [product_id#19]
+Right keys [1]: [product_id#81]
+Join type: Inner
+Join condition: None
+
+(13) Project
+Output [5]: [user_id#18, amount#22, region#53, product_name#82, category#83]
+Input [7]: [user_id#18, product_id#19, amount#22, region#53, product_id#81, product_name#82, category#83]
+
+(14) HashAggregate
+Input [5]: [user_id#18, amount#22, region#53, product_name#82, category#83]
+Keys [4]: [category#83, product_name#82, region#53, user_id#18]
+Functions [2]: [partial_count(1), partial_sum(amount#22)]
+Aggregate Attributes [2]: [count(1)#1342L, sum(amount#22)#1343]
+Results [6]: [category#83, product_name#82, region#53, user_id#18, count#1346L, sum#1348]
+
+(15) Exchange
+Input [6]: [category#83, product_name#82, region#53, user_id#18, count#1346L, sum#1348]
+Arguments: hashpartitioning(category#83, product_name#82, region#53, user_id#18, 200), ENSURE_REQUIREMENTS, [plan_id=1288]
+
+(16) HashAggregate
+Input [6]: [category#83, product_name#82, region#53, user_id#18, count#1346L, sum#1348]
+Keys [4]: [category#83, product_name#82, region#53, user_id#18]
+Functions [2]: [merge_count(1), merge_sum(amount#22)]
+Aggregate Attributes [2]: [count(1)#1342L, sum(amount#22)#1343]
+Results [6]: [category#83, product_name#82, region#53, user_id#18, count#1346L, sum#1348]
+
+(17) HashAggregate
+Input [6]: [category#83, product_name#82, region#53, user_id#18, count#1346L, sum#1348]
+Keys [3]: [category#83, product_name#82, region#53]
+Functions [3]: [merge_count(1), merge_sum(amount#22), partial_count(distinct user_id#18)]
+Aggregate Attributes [3]: [count(1)#1342L, sum(amount#22)#1343, count(user_id#18)#1344L]
+Results [6]: [category#83, product_name#82, region#53, count#1346L, sum#1348, count#1351L]
+
+(18) Exchange
+Input [6]: [category#83, product_name#82, region#53, count#1346L, sum#1348, count#1351L]
+Arguments: hashpartitioning(category#83, product_name#82, region#53, 200), ENSURE_REQUIREMENTS, [plan_id=1292]
+
+(19) HashAggregate
+Input [6]: [category#83, product_name#82, region#53, count#1346L, sum#1348, count#1351L]
+Keys [3]: [category#83, product_name#82, region#53]
+Functions [3]: [count(1), sum(amount#22), count(distinct user_id#18)]
+Aggregate Attributes [3]: [count(1)#1342L, sum(amount#22)#1343, count(user_id#18)#1344L]
+Results [6]: [category#83, product_name#82, region#53, count(1)#1342L AS event_count#1334L, sum(amount#22)#1343 AS revenue#1335, count(user_id#18)#1344L AS unique_users#1336L]
+
+(20) TakeOrderedAndProject
+Input [6]: [category#83, product_name#82, region#53, event_count#1334L, revenue#1335, unique_users#1336L]
+Arguments: 30, [revenue#1335 DESC NULLS LAST], [category#83, product_name#82, region#53, event_count#1334L, revenue#1335, unique_users#1336L]
+
+(21) AdaptiveSparkPlan
+Output [6]: [category#83, product_name#82, region#53, event_count#1334L, revenue#1335, unique_users#1336L]
+Arguments: isFinalPlan=false
+
+
+Time taken: 0.082 seconds, Fetched 1 row(s)
+Clothing	Product_6	us-east	5000	1265040.4100000008	1
+Time taken: 0.945 seconds, Fetched 29 row(s)
+Home	Product_12	us-east	5000	1249349.5900000008	1
+Home	Product_22	us-east	5000	1245972.3399999996	1
+Home	Product_2	us-east	5000	1244154.3299999991	1
+Clothing	Product_16	us-east	5000	1239370.19	1
+Books	Product_24	us-east	1000	255643.96000000008	2
+Books	Product_4	us-east	1000	254016.88	2
+Electronics	Product_20	us-east	1000	251241.81	2
+Sports	Product_8	us-east	1000	248687.72999999998	2
+Books	Product_4	us-west	500	131040.44000000009	1
+Books	Product_24	us-west	500	128632.92000000004	1
+Sports	Product_18	eu-west	500	128292.5	1
+Books	Product_24	eu-west	500	127492.92999999995	1
+Sports	Product_18	us-west	500	127394.83000000003	1
+Sports	Product_18	eu-east	500	126983.89000000001	1
+Electronics	Product_10	us-east	500	126634.11000000003	1
+Books	Product_14	us-east	500	125762.58000000003	1
+Books	Product_14	eu-west	500	124893.70000000001	1
+Electronics	Product_10	eu-west	500	124753.58999999998	1
+Electronics	Product_10	eu-east	500	124320.87	1
+Electronics	Product_10	us-west	500	123958.29999999999	1
+Books	Product_4	eu-west	500	123852.01999999996	1
+Books	Product_14	us-west	500	123619.52000000002	1
+Sports	Product_8	eu-west	500	122590.85999999999	1
+Electronics	Product_20	eu-west	500	122543.80000000003	1
+Sports	Product_18	us-east	500	122230.24	1
+Sports	Product_8	us-west	500	121626.16000000002	1
+Electronics	Product_20	us-west	500	120957.21000000002	1
+Books	Product_14	eu-east	500	120372.33000000002	1
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- TakeOrderedAndProject (11)
+   +- Window (10)
+      +- Sort (9)
+         +- Exchange (8)
+            +- Window (7)
+               +- Window (6)
+                  +- Sort (5)
+                     +- Exchange (4)
+                        +- Project (3)
+                           +- Filter (2)
+                              +- Scan csv  (1)
+
+
+(1) Scan csv 
+Output [4]: [user_id#18, event_type#20, event_ts#21, amount#22]
+Batched: false
+Location: InMemoryFileIndex [file:/tmp/benchmark/csv/events]
+PushedFilters: [IsNotNull(amount), GreaterThan(amount,50.0)]
+ReadSchema: struct<user_id:int,event_type:string,event_ts:string,amount:double>
+
+(2) Filter
+Input [4]: [user_id#18, event_type#20, event_ts#21, amount#22]
+Condition : (isnotnull(amount#22) AND (amount#22 > 50.0))
+
+(3) Project
+Output [4]: [user_id#18, event_type#20, amount#22, event_ts#21]
+Input [4]: [user_id#18, event_type#20, event_ts#21, amount#22]
+
+(4) Exchange
+Input [4]: [user_id#18, event_type#20, amount#22, event_ts#21]
+Arguments: hashpartitioning(user_id#18, 200), ENSURE_REQUIREMENTS, [plan_id=1670]
+
+(5) Sort
+Input [4]: [user_id#18, event_type#20, amount#22, event_ts#21]
+Arguments: [user_id#18 ASC NULLS FIRST, event_ts#21 ASC NULLS FIRST], false, 0
+
+(6) Window
+Input [4]: [user_id#18, event_type#20, amount#22, event_ts#21]
+Arguments: [sum(amount#22) windowspecdefinition(user_id#18, event_ts#21 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, unboundedpreceding$(), currentrow$())) AS running_total#1407], [user_id#18], [event_ts#21 ASC NULLS FIRST]
+
+(7) Window
+Input [5]: [user_id#18, event_type#20, amount#22, event_ts#21, running_total#1407]
+Arguments: [count(1) windowspecdefinition(user_id#18, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS user_event_count#1408L], [user_id#18]
+
+(8) Exchange
+Input [6]: [user_id#18, event_type#20, amount#22, event_ts#21, running_total#1407, user_event_count#1408L]
+Arguments: hashpartitioning(event_type#20, 200), ENSURE_REQUIREMENTS, [plan_id=1675]
+
+(9) Sort
+Input [6]: [user_id#18, event_type#20, amount#22, event_ts#21, running_total#1407, user_event_count#1408L]
+Arguments: [event_type#20 ASC NULLS FIRST], false, 0
+
+(10) Window
+Input [6]: [user_id#18, event_type#20, amount#22, event_ts#21, running_total#1407, user_event_count#1408L]
+Arguments: [avg(amount#22) windowspecdefinition(event_type#20, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS event_type_avg#1409], [event_type#20]
+
+(11) TakeOrderedAndProject
+Input [7]: [user_id#18, event_type#20, amount#22, event_ts#21, running_total#1407, user_event_count#1408L, event_type_avg#1409]
+Arguments: 100, [user_id#18 ASC NULLS FIRST, event_ts#21 ASC NULLS FIRST], [user_id#18, event_type#20, amount#22, event_ts#21, running_total#1407, user_event_count#1408L, event_type_avg#1409]
+
+(12) AdaptiveSparkPlan
+Output [7]: [user_id#18, event_type#20, amount#22, event_ts#21, running_total#1407, user_event_count#1408L, event_type_avg#1409]
+Arguments: isFinalPlan=false
+
+
+Time taken: 0.059 seconds, Fetched 1 row(s)
+1	add_to_cart	123.14	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	393.55	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	229.7	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	173.04	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	331.11	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	490.24	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	384.08	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	214.81	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	207.8	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	148.9	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	141.58	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	333.36	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	383.34	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	367.13	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	367.76	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	369.75	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	422.31	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	378.57	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	448.8	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	370.39	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	461.65	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	360.42	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	318.64	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	189.55	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	218.72	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	490.15	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	179.58	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	388.15	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	498.75	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	55.63	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	192.55	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	241.91	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	316.42	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	196.96	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	395.04	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	140.14	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	334.53	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	488.02	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	359.54	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	146.17	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	321.38	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	218.88	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	463.19	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	164.08	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	444.23	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	91.64	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	131.98	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	478.56	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	418.04	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	150.51	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	452.47	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	110.45	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	169.48	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	55.84	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	179.85	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	80.14	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	453.66	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	351.29	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	75.25	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	383.98	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	138.93	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	321.32	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	156.97	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	243.98	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	411.69	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	169.11	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	109.26	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	77.53	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	133.91	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	488.8	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	440.54	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	90.12	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	219.8	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	216.55	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	368.53	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	324.48	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	256.16	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	311.06	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	402.55	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	250.38	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	431.58	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	313.49	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	161.22	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	372.82	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	55.9	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	390.4	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	413.36	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	194.48	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	68.03	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	456.17	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	152.29	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	481.98	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	182.26	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	312.11	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	449.66	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	386.16	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	356.18	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	441.35	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	494.33	NULL	2.475575635000004E7	89984	275.43565797075536
+1	add_to_cart	203.5	NULL	2.475575635000004E7	89984	275.43565797075536
+Time taken: 4.699 seconds, Fetched 100 row(s)
+== Physical Plan ==
+AdaptiveSparkPlan (9)
++- Sort (8)
+   +- Exchange (7)
+      +- HashAggregate (6)
+         +- Exchange (5)
+            +- HashAggregate (4)
+               +- Project (3)
+                  +- Filter (2)
+                     +- Scan csv  (1)
+
+
+(1) Scan csv 
+Output [4]: [event_type#20, event_ts#21, amount#22, region#23]
+Batched: false
+Location: InMemoryFileIndex [file:/tmp/benchmark/csv/events]
+PushedFilters: [IsNotNull(event_ts), IsNotNull(amount), GreaterThanOrEqual(amount,10.0), LessThanOrEqual(amount,200.0)]
+ReadSchema: struct<event_type:string,event_ts:string,amount:double,region:string>
+
+(2) Filter
+Input [4]: [event_type#20, event_ts#21, amount#22, region#23]
+Condition : (((((isnotnull(event_ts#21) AND isnotnull(amount#22)) AND (cast(event_ts#21 as timestamp) >= 2025-06-01 00:00:00)) AND (cast(event_ts#21 as timestamp) < 2025-09-01 00:00:00)) AND (amount#22 >= 10.0)) AND (amount#22 <= 200.0))
+
+(3) Project
+Output [3]: [event_type#20, amount#22, region#23]
+Input [4]: [event_type#20, event_ts#21, amount#22, region#23]
+
+(4) HashAggregate
+Input [3]: [event_type#20, amount#22, region#23]
+Keys [2]: [region#23, event_type#20]
+Functions [4]: [partial_count(1), partial_sum(amount#22), partial_min(amount#22), partial_max(amount#22)]
+Aggregate Attributes [4]: [count#1452L, sum#1453, min#1454, max#1455]
+Results [6]: [region#23, event_type#20, count#1456L, sum#1457, min#1458, max#1459]
+
+(5) Exchange
+Input [6]: [region#23, event_type#20, count#1456L, sum#1457, min#1458, max#1459]
+Arguments: hashpartitioning(region#23, event_type#20, 200), ENSURE_REQUIREMENTS, [plan_id=1844]
+
+(6) HashAggregate
+Input [6]: [region#23, event_type#20, count#1456L, sum#1457, min#1458, max#1459]
+Keys [2]: [region#23, event_type#20]
+Functions [4]: [count(1), sum(amount#22), min(amount#22), max(amount#22)]
+Aggregate Attributes [4]: [count(1)#1448L, sum(amount#22)#1449, min(amount#22)#1450, max(amount#22)#1451]
+Results [6]: [region#23, event_type#20, count(1)#1448L AS cnt#1439L, sum(amount#22)#1449 AS total#1440, min(amount#22)#1450 AS min_amt#1441, max(amount#22)#1451 AS max_amt#1442]
+
+(7) Exchange
+Input [6]: [region#23, event_type#20, cnt#1439L, total#1440, min_amt#1441, max_amt#1442]
+Arguments: rangepartitioning(cnt#1439L DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=1847]
+
+(8) Sort
+Input [6]: [region#23, event_type#20, cnt#1439L, total#1440, min_amt#1441, max_amt#1442]
+Arguments: [cnt#1439L DESC NULLS LAST], true, 0
+
+(9) AdaptiveSparkPlan
+Output [6]: [region#23, event_type#20, cnt#1439L, total#1440, min_amt#1441, max_amt#1442]
+Arguments: isFinalPlan=false
+
+
+Time taken: 0.046 seconds, Fetched 1 row(s)
+Time taken: 1.19 seconds

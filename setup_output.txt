@@ -1,0 +1,71 @@
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/05/06 14:17:02 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/05/06 14:17:03 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/05/06 14:17:04 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+26/05/06 14:17:04 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+26/05/06 14:17:04 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+Spark Web UI available at http://e5053de8fbbd:4041
+Spark master: local[*], Application Id: local-1778077023786
+Time taken: 3.081 seconds
+Time taken: 0.034 seconds
+Time taken: 0.026 seconds
+Time taken: 0.025 seconds
+Time taken: 0.025 seconds
+Time taken: 0.026 seconds
+Time taken: 0.023 seconds
+Time taken: 0.021 seconds
+Time taken: 0.02 seconds
+Time taken: 0.043 seconds
+Time taken: 0.067 seconds
+Time taken: 0.021 seconds
+Time taken: 0.019 seconds
+Time taken: 0.018 seconds
+Time taken: 0.018 seconds
+Time taken: 0.073 seconds, Fetched 1 row(s)
+spark.sql.adaptive.enabled	false
+spark.sql.shuffle.partitions	4
+Time taken: 0.02 seconds, Fetched 1 row(s)
+Time taken: 0.016 seconds, Fetched 1 row(s)
+spark.sql.files.maxPartitionBytes	134217728
+Time taken: 0.015 seconds, Fetched 1 row(s)
+spark.sql.execution.arrow.pyspark.enabled	false
+Time taken: 0.759 seconds
+Time taken: 13.041 seconds
+Time taken: 0.423 seconds
+Time taken: 1.852 seconds
+Time taken: 0.672 seconds
+Time taken: 2.999 seconds
+Time taken: 3.518 seconds
+Time taken: 0.653 seconds
+Time taken: 0.593 seconds
+Time taken: 2.801 seconds
+Time taken: 1.053 seconds
+Time taken: 1.508 seconds
+Time taken: 0.291 seconds, Fetched 1 row(s)
+--- bronze.events_raw row count ---
+500000
+Time taken: 4.128 seconds, Fetched 1 row(s)
+--- Skew distribution: top 10 users by event count ---
+Time taken: 0.071 seconds, Fetched 1 row(s)
+1	100000
+42	5000
+12	5000
+51	5000
+22	5000
+61	5000
+52	5000
+62	5000
+11	5000
+71	5000
+Time taken: 4.302 seconds, Fetched 10 row(s)
+Time taken: 0.048 seconds, Fetched 1 row(s)
+--- bronze.users_raw row count ---
+Time taken: 0.173 seconds, Fetched 1 row(s)
+500
+--- bronze.products_raw row count ---
+Time taken: 0.038 seconds, Fetched 1 row(s)
+Time taken: 0.262 seconds, Fetched 1 row(s)
+25
+Time taken: 0.04 seconds, Fetched 1 row(s)
+=== SETUP COMPLETE ===

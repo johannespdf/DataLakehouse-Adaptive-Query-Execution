@@ -1,0 +1,1381 @@
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/05/06 14:29:35 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/05/06 14:29:39 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/05/06 14:29:41 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+26/05/06 14:29:41 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+26/05/06 14:29:41 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+Spark Web UI available at http://e5053de8fbbd:4041
+Spark master: local[*], Application Id: local-1778077780066
+Time taken: 7.584 seconds
+Time taken: 0.209 seconds
+Time taken: 0.179 seconds
+Time taken: 0.039 seconds, Fetched 1 row(s)
+spark.sql.adaptive.enabled	false
+spark.sql.adaptive.coalescePartitions.enabled	false
+Time taken: 0.021 seconds, Fetched 1 row(s)
+spark.sql.adaptive.join.enabled	false
+Time taken: 0.026 seconds, Fetched 1 row(s)
+spark.sql.adaptive.skewJoin.enabled	false
+Time taken: 0.028 seconds, Fetched 1 row(s)
+== Physical Plan ==
+TakeOrderedAndProject (6)
++- * HashAggregate (5)
+   +- Exchange (4)
+      +- * HashAggregate (3)
+         +- * ColumnarToRow (2)
+            +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [2]: [user_id#1, amount#5]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/events]
+ReadSchema: struct<user_id:int,amount:decimal(10,2)>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [2]: [user_id#1, amount#5]
+
+(3) HashAggregate [codegen id : 1]
+Input [2]: [user_id#1, amount#5]
+Keys [1]: [user_id#1]
+Functions [3]: [partial_count(1), partial_sum(amount#5), partial_avg(UnscaledValue(amount#5))]
+Aggregate Attributes [5]: [count#97L, sum#98, isEmpty#99, sum#100, count#101L]
+Results [6]: [user_id#1, count#102L, sum#103, isEmpty#104, sum#105, count#106L]
+
+(4) Exchange
+Input [6]: [user_id#1, count#102L, sum#103, isEmpty#104, sum#105, count#106L]
+Arguments: hashpartitioning(user_id#1, 200), ENSURE_REQUIREMENTS, [plan_id=70]
+
+(5) HashAggregate [codegen id : 2]
+Input [6]: [user_id#1, count#102L, sum#103, isEmpty#104, sum#105, count#106L]
+Keys [1]: [user_id#1]
+Functions [3]: [count(1), sum(amount#5), avg(UnscaledValue(amount#5))]
+Aggregate Attributes [3]: [count(1)#94L, sum(amount#5)#95, avg(UnscaledValue(amount#5))#96]
+Results [4]: [user_id#1, count(1)#94L AS event_count#86L, sum(amount#5)#95 AS total_amount#87, cast((avg(UnscaledValue(amount#5))#96 / 100.0) as decimal(14,6)) AS avg_amount#88]
+
+(6) TakeOrderedAndProject
+Input [4]: [user_id#1, event_count#86L, total_amount#87, avg_amount#88]
+Arguments: 20, [total_amount#87 DESC NULLS LAST], [user_id#1, event_count#86L, total_amount#87, avg_amount#88]
+
+
+Time taken: 1.9 seconds, Fetched 1 row(s)
+1	100000	25005567.28	250.055673
+32	5000	1277189.51	255.437902
+71	5000	1265758.06	253.151612
+12	5000	1261655.15	252.331030
+22	5000	1261334.87	252.266974
+31	5000	1258504.51	251.700902
+41	5000	1253544.80	250.708960
+52	5000	1251408.92	250.281784
+92	5000	1251384.10	250.276820
+101	5000	1250514.29	250.102858
+62	5000	1249997.47	249.999494
+21	5000	1249349.59	249.869918
+11	5000	1246729.28	249.345856
+81	5000	1245972.34	249.194468
+82	5000	1245255.50	249.051100
+61	5000	1244154.33	248.830866
+42	5000	1240756.92	248.151384
+72	5000	1240582.00	248.116400
+91	5000	1240530.46	248.106092
+102	5000	1240308.68	248.061736
+Time taken: 8.926 seconds, Fetched 20 row(s)
+Time taken: 0.366 seconds, Fetched 1 row(s)
+== Physical Plan ==
+TakeOrderedAndProject (13)
++- * HashAggregate (12)
+   +- Exchange (11)
+      +- * HashAggregate (10)
+         +- * Project (9)
+            +- * BroadcastHashJoin Inner BuildRight (8)
+               :- * Filter (3)
+               :  +- * ColumnarToRow (2)
+               :     +- Scan parquet  (1)
+               +- BroadcastExchange (7)
+                  +- * Filter (6)
+                     +- * ColumnarToRow (5)
+                        +- Scan parquet  (4)
+
+
+(1) Scan parquet 
+Output [3]: [event_id#0L, user_id#1, amount#5]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/events]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<event_id:bigint,user_id:int,amount:decimal(10,2)>
+
+(2) ColumnarToRow [codegen id : 2]
+Input [3]: [event_id#0L, user_id#1, amount#5]
+
+(3) Filter [codegen id : 2]
+Input [3]: [event_id#0L, user_id#1, amount#5]
+Condition : isnotnull(user_id#1)
+
+(4) Scan parquet 
+Output [3]: [user_id#16, region#19, tier#21]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/users]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:int,region:string,tier:string>
+
+(5) ColumnarToRow [codegen id : 1]
+Input [3]: [user_id#16, region#19, tier#21]
+
+(6) Filter [codegen id : 1]
+Input [3]: [user_id#16, region#19, tier#21]
+Condition : isnotnull(user_id#16)
+
+(7) BroadcastExchange
+Input [3]: [user_id#16, region#19, tier#21]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=191]
+
+(8) BroadcastHashJoin [codegen id : 2]
+Left keys [1]: [user_id#1]
+Right keys [1]: [user_id#16]
+Join type: Inner
+Join condition: None
+
+(9) Project [codegen id : 2]
+Output [5]: [event_id#0L, amount#5, user_id#16, region#19, tier#21]
+Input [6]: [event_id#0L, user_id#1, amount#5, user_id#16, region#19, tier#21]
+
+(10) HashAggregate [codegen id : 2]
+Input [5]: [event_id#0L, amount#5, user_id#16, region#19, tier#21]
+Keys [3]: [user_id#16, region#19, tier#21]
+Functions [2]: [partial_count(event_id#0L), partial_sum(amount#5)]
+Aggregate Attributes [3]: [count#144L, sum#145, isEmpty#146]
+Results [6]: [user_id#16, region#19, tier#21, count#147L, sum#148, isEmpty#149]
+
+(11) Exchange
+Input [6]: [user_id#16, region#19, tier#21, count#147L, sum#148, isEmpty#149]
+Arguments: hashpartitioning(user_id#16, region#19, tier#21, 200), ENSURE_REQUIREMENTS, [plan_id=197]
+
+(12) HashAggregate [codegen id : 3]
+Input [6]: [user_id#16, region#19, tier#21, count#147L, sum#148, isEmpty#149]
+Keys [3]: [user_id#16, region#19, tier#21]
+Functions [2]: [count(event_id#0L), sum(amount#5)]
+Aggregate Attributes [2]: [count(event_id#0L)#142L, sum(amount#5)#143]
+Results [5]: [user_id#16, region#19, tier#21, count(event_id#0L)#142L AS total_events#135L, sum(amount#5)#143 AS total_spent#136]
+
+(13) TakeOrderedAndProject
+Input [5]: [user_id#16, region#19, tier#21, total_events#135L, total_spent#136]
+Arguments: 20, [total_spent#136 DESC NULLS LAST], [user_id#16, region#19, tier#21, total_events#135L, total_spent#136]
+
+
+1	us-east	premium	100000	25005567.28
+32	us-east	enterprise	5000	1277189.51
+71	us-east	enterprise	5000	1265758.06
+12	us-east	free	5000	1261655.15
+22	us-east	premium	5000	1261334.87
+31	us-east	premium	5000	1258504.51
+41	us-east	enterprise	5000	1253544.80
+52	us-east	premium	5000	1251408.92
+92	us-east	enterprise	5000	1251384.10
+101	us-east	enterprise	5000	1250514.29
+62	us-east	enterprise	5000	1249997.47
+21	us-east	free	5000	1249349.59
+11	us-east	enterprise	5000	1246729.28
+81	us-east	free	5000	1245972.34
+82	us-east	premium	5000	1245255.50
+61	us-east	premium	5000	1244154.33
+42	us-east	free	5000	1240756.92
+72	us-east	free	5000	1240582.00
+91	us-east	premium	5000	1240530.46
+102	us-east	free	5000	1240308.68
+Time taken: 4.079 seconds, Fetched 20 row(s)
+Time taken: 0.302 seconds, Fetched 1 row(s)
+== Physical Plan ==
+TakeOrderedAndProject (23)
++- * HashAggregate (22)
+   +- Exchange (21)
+      +- * HashAggregate (20)
+         +- * HashAggregate (19)
+            +- Exchange (18)
+               +- * HashAggregate (17)
+                  +- * Project (16)
+                     +- * BroadcastHashJoin Inner BuildRight (15)
+                        :- * Project (10)
+                        :  +- * BroadcastHashJoin Inner BuildRight (9)
+                        :     :- * Project (4)
+                        :     :  +- * Filter (3)
+                        :     :     +- * ColumnarToRow (2)
+                        :     :        +- Scan parquet  (1)
+                        :     +- BroadcastExchange (8)
+                        :        +- * Filter (7)
+                        :           +- * ColumnarToRow (6)
+                        :              +- Scan parquet  (5)
+                        +- BroadcastExchange (14)
+                           +- * Filter (13)
+                              +- * ColumnarToRow (12)
+                                 +- Scan parquet  (11)
+
+
+(1) Scan parquet 
+Output [4]: [user_id#1, product_id#2, event_type#3, amount#5]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/events]
+PushedFilters: [IsNotNull(event_type), EqualTo(event_type,purchase), IsNotNull(user_id), IsNotNull(product_id)]
+ReadSchema: struct<user_id:int,product_id:int,event_type:string,amount:decimal(10,2)>
+
+(2) ColumnarToRow [codegen id : 3]
+Input [4]: [user_id#1, product_id#2, event_type#3, amount#5]
+
+(3) Filter [codegen id : 3]
+Input [4]: [user_id#1, product_id#2, event_type#3, amount#5]
+Condition : (((isnotnull(event_type#3) AND (event_type#3 = purchase)) AND isnotnull(user_id#1)) AND isnotnull(product_id#2))
+
+(4) Project [codegen id : 3]
+Output [3]: [user_id#1, product_id#2, amount#5]
+Input [4]: [user_id#1, product_id#2, event_type#3, amount#5]
+
+(5) Scan parquet 
+Output [2]: [user_id#16, region#19]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/users]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:int,region:string>
+
+(6) ColumnarToRow [codegen id : 1]
+Input [2]: [user_id#16, region#19]
+
+(7) Filter [codegen id : 1]
+Input [2]: [user_id#16, region#19]
+Condition : isnotnull(user_id#16)
+
+(8) BroadcastExchange
+Input [2]: [user_id#16, region#19]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=435]
+
+(9) BroadcastHashJoin [codegen id : 3]
+Left keys [1]: [user_id#1]
+Right keys [1]: [user_id#16]
+Join type: Inner
+Join condition: None
+
+(10) Project [codegen id : 3]
+Output [4]: [user_id#1, product_id#2, amount#5, region#19]
+Input [5]: [user_id#1, product_id#2, amount#5, user_id#16, region#19]
+
+(11) Scan parquet 
+Output [3]: [product_id#30, product_name#31, category#32]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/products]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:int,product_name:string,category:string>
+
+(12) ColumnarToRow [codegen id : 2]
+Input [3]: [product_id#30, product_name#31, category#32]
+
+(13) Filter [codegen id : 2]
+Input [3]: [product_id#30, product_name#31, category#32]
+Condition : isnotnull(product_id#30)
+
+(14) BroadcastExchange
+Input [3]: [product_id#30, product_name#31, category#32]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=443]
+
+(15) BroadcastHashJoin [codegen id : 3]
+Left keys [1]: [product_id#2]
+Right keys [1]: [product_id#30]
+Join type: Inner
+Join condition: None
+
+(16) Project [codegen id : 3]
+Output [5]: [user_id#1, amount#5, region#19, product_name#31, category#32]
+Input [7]: [user_id#1, product_id#2, amount#5, region#19, product_id#30, product_name#31, category#32]
+
+(17) HashAggregate [codegen id : 3]
+Input [5]: [user_id#1, amount#5, region#19, product_name#31, category#32]
+Keys [4]: [category#32, product_name#31, region#19, user_id#1]
+Functions [2]: [partial_count(1), partial_sum(amount#5)]
+Aggregate Attributes [2]: [count(1)#179L, sum(amount#5)#180]
+Results [7]: [category#32, product_name#31, region#19, user_id#1, count#183L, sum#186, isEmpty#187]
+
+(18) Exchange
+Input [7]: [category#32, product_name#31, region#19, user_id#1, count#183L, sum#186, isEmpty#187]
+Arguments: hashpartitioning(category#32, product_name#31, region#19, user_id#1, 200), ENSURE_REQUIREMENTS, [plan_id=449]
+
+(19) HashAggregate [codegen id : 4]
+Input [7]: [category#32, product_name#31, region#19, user_id#1, count#183L, sum#186, isEmpty#187]
+Keys [4]: [category#32, product_name#31, region#19, user_id#1]
+Functions [2]: [merge_count(1), merge_sum(amount#5)]
+Aggregate Attributes [2]: [count(1)#179L, sum(amount#5)#180]
+Results [7]: [category#32, product_name#31, region#19, user_id#1, count#183L, sum#186, isEmpty#187]
+
+(20) HashAggregate [codegen id : 4]
+Input [7]: [category#32, product_name#31, region#19, user_id#1, count#183L, sum#186, isEmpty#187]
+Keys [3]: [category#32, product_name#31, region#19]
+Functions [3]: [merge_count(1), merge_sum(amount#5), partial_count(distinct user_id#1)]
+Aggregate Attributes [3]: [count(1)#179L, sum(amount#5)#180, count(user_id#1)#181L]
+Results [7]: [category#32, product_name#31, region#19, count#183L, sum#186, isEmpty#187, count#190L]
+
+(21) Exchange
+Input [7]: [category#32, product_name#31, region#19, count#183L, sum#186, isEmpty#187, count#190L]
+Arguments: hashpartitioning(category#32, product_name#31, region#19, 200), ENSURE_REQUIREMENTS, [plan_id=454]
+
+(22) HashAggregate [codegen id : 5]
+Input [7]: [category#32, product_name#31, region#19, count#183L, sum#186, isEmpty#187, count#190L]
+Keys [3]: [category#32, product_name#31, region#19]
+Functions [3]: [count(1), sum(amount#5), count(distinct user_id#1)]
+Aggregate Attributes [3]: [count(1)#179L, sum(amount#5)#180, count(user_id#1)#181L]
+Results [6]: [category#32, product_name#31, region#19, count(1)#179L AS event_count#171L, sum(amount#5)#180 AS revenue#172, count(user_id#1)#181L AS unique_users#173L]
+
+(23) TakeOrderedAndProject
+Input [6]: [category#32, product_name#31, region#19, event_count#171L, revenue#172, unique_users#173L]
+Arguments: 30, [revenue#172 DESC NULLS LAST], [category#32, product_name#31, region#19, event_count#171L, revenue#172, unique_users#173L]
+
+
+Clothing	Product_6	us-east	5000	1265040.41	1
+Home	Product_12	us-east	5000	1249349.59	1
+Home	Product_22	us-east	5000	1245972.34	1
+Home	Product_2	us-east	5000	1244154.33	1
+Clothing	Product_16	us-east	5000	1239370.19	1
+Books	Product_24	us-east	1000	255643.96	2
+Books	Product_4	us-east	1000	254016.88	2
+Electronics	Product_20	us-east	1000	251241.81	2
+Sports	Product_8	us-east	1000	248687.73	2
+Books	Product_4	us-west	500	131040.44	1
+Books	Product_24	us-west	500	128632.92	1
+Sports	Product_18	eu-west	500	128292.50	1
+Books	Product_24	eu-west	500	127492.93	1
+Sports	Product_18	us-west	500	127394.83	1
+Sports	Product_18	eu-east	500	126983.89	1
+Electronics	Product_10	us-east	500	126634.11	1
+Books	Product_14	us-east	500	125762.58	1
+Books	Product_14	eu-west	500	124893.70	1
+Electronics	Product_10	eu-west	500	124753.59	1
+Electronics	Product_10	eu-east	500	124320.87	1
+Electronics	Product_10	us-west	500	123958.30	1
+Books	Product_4	eu-west	500	123852.02	1
+Books	Product_14	us-west	500	123619.52	1
+Sports	Product_8	eu-west	500	122590.86	1
+Electronics	Product_20	eu-west	500	122543.80	1
+Sports	Product_18	us-east	500	122230.24	1
+Sports	Product_8	us-west	500	121626.16	1
+Electronics	Product_20	us-west	500	120957.21	1
+Books	Product_14	eu-east	500	120372.33	1
+Time taken: 4.291 seconds, Fetched 29 row(s)
+== Physical Plan ==
+* Sort (13)
++- Exchange (12)
+   +- * HashAggregate (11)
+      +- Exchange (10)
+         +- * HashAggregate (9)
+            +- * BroadcastHashJoin LeftSemi BuildRight (8)
+               :- * ColumnarToRow (2)
+               :  +- Scan parquet  (1)
+               +- BroadcastExchange (7)
+                  +- * Project (6)
+                     +- * Filter (5)
+                        +- * ColumnarToRow (4)
+                           +- Scan parquet  (3)
+
+
+(1) Scan parquet 
+Output [3]: [event_type#3, amount#5, region#6]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/events]
+ReadSchema: struct<event_type:string,amount:decimal(10,2),region:string>
+
+(2) ColumnarToRow [codegen id : 2]
+Input [3]: [event_type#3, amount#5, region#6]
+
+(3) Scan parquet 
+Output [3]: [region#19, tier#21, is_active#22]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/users]
+PushedFilters: [IsNotNull(tier), IsNotNull(is_active), EqualTo(tier,enterprise), EqualTo(is_active,true)]
+ReadSchema: struct<region:string,tier:string,is_active:boolean>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [3]: [region#19, tier#21, is_active#22]
+
+(5) Filter [codegen id : 1]
+Input [3]: [region#19, tier#21, is_active#22]
+Condition : (((isnotnull(tier#21) AND isnotnull(is_active#22)) AND (tier#21 = enterprise)) AND is_active#22)
+
+(6) Project [codegen id : 1]
+Output [1]: [region#19]
+Input [3]: [region#19, tier#21, is_active#22]
+
+(7) BroadcastExchange
+Input [1]: [region#19]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=738]
+
+(8) BroadcastHashJoin [codegen id : 2]
+Left keys [1]: [region#6]
+Right keys [1]: [region#19]
+Join type: LeftSemi
+Join condition: None
+
+(9) HashAggregate [codegen id : 2]
+Input [3]: [event_type#3, amount#5, region#6]
+Keys [2]: [region#6, event_type#3]
+Functions [2]: [partial_count(1), partial_sum(amount#5)]
+Aggregate Attributes [3]: [count#246L, sum#247, isEmpty#248]
+Results [5]: [region#6, event_type#3, count#249L, sum#250, isEmpty#251]
+
+(10) Exchange
+Input [5]: [region#6, event_type#3, count#249L, sum#250, isEmpty#251]
+Arguments: hashpartitioning(region#6, event_type#3, 200), ENSURE_REQUIREMENTS, [plan_id=743]
+
+(11) HashAggregate [codegen id : 3]
+Input [5]: [region#6, event_type#3, count#249L, sum#250, isEmpty#251]
+Keys [2]: [region#6, event_type#3]
+Functions [2]: [count(1), sum(amount#5)]
+Aggregate Attributes [2]: [count(1)#244L, sum(amount#5)#245]
+Results [4]: [region#6, event_type#3, count(1)#244L AS event_count#236L, sum(amount#5)#245 AS total_amount#237]
+
+(12) Exchange
+Input [4]: [region#6, event_type#3, event_count#236L, total_amount#237]
+Arguments: rangepartitioning(total_amount#237 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=747]
+
+(13) Sort [codegen id : 4]
+Input [4]: [region#6, event_type#3, event_count#236L, total_amount#237]
+Arguments: [total_amount#237 DESC NULLS LAST], true, 0
+
+
+Time taken: 0.229 seconds, Fetched 1 row(s)
+us-west	page_view	25000	6296933.39
+eu-west	purchase	25000	6295005.91
+eu-east	purchase	25000	6287632.48
+eu-west	add_to_cart	25000	6282219.68
+eu-east	add_to_cart	25000	6279037.47
+us-east	purchase	25000	6268398.46
+ap-south	purchase	25000	6262543.30
+ap-south	add_to_cart	25000	6260988.30
+us-east	click	25000	6259301.12
+us-east	add_to_cart	25000	6256386.75
+eu-west	click	25000	6248228.38
+us-west	click	25000	6245361.21
+ap-south	page_view	25000	6244513.79
+us-west	purchase	25000	6243535.35
+ap-south	click	25000	6238089.41
+eu-west	page_view	25000	6237653.44
+eu-east	page_view	25000	6236326.89
+us-west	add_to_cart	25000	6223777.63
+us-east	page_view	25000	6221480.95
+eu-east	click	25000	6211607.02
+Time taken: 4.373 seconds, Fetched 20 row(s)
+== Physical Plan ==
+TakeOrderedAndProject (12)
++- Window (11)
+   +- * Sort (10)
+      +- Exchange (9)
+         +- Window (8)
+            +- * Sort (7)
+               +- Window (6)
+                  +- * Sort (5)
+                     +- Exchange (4)
+                        +- * Filter (3)
+                           +- * ColumnarToRow (2)
+                              +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [5]: [user_id#1, event_type#3, event_ts#4, amount#5, region#6]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/events]
+PushedFilters: [IsNotNull(event_ts), GreaterThanOrEqual(event_ts,2025-03-01T00:00:00Z), LessThan(event_ts,2025-07-01T00:00:00Z)]
+ReadSchema: struct<user_id:int,event_type:string,event_ts:timestamp,amount:decimal(10,2),region:string>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [5]: [user_id#1, event_type#3, event_ts#4, amount#5, region#6]
+
+(3) Filter [codegen id : 1]
+Input [5]: [user_id#1, event_type#3, event_ts#4, amount#5, region#6]
+Condition : ((isnotnull(event_ts#4) AND (event_ts#4 >= 2025-03-01 00:00:00)) AND (event_ts#4 < 2025-07-01 00:00:00))
+
+(4) Exchange
+Input [5]: [user_id#1, event_type#3, event_ts#4, amount#5, region#6]
+Arguments: hashpartitioning(user_id#1, 200), ENSURE_REQUIREMENTS, [plan_id=927]
+
+(5) Sort [codegen id : 2]
+Input [5]: [user_id#1, event_type#3, event_ts#4, amount#5, region#6]
+Arguments: [user_id#1 ASC NULLS FIRST, event_ts#4 DESC NULLS LAST], false, 0
+
+(6) Window
+Input [5]: [user_id#1, event_type#3, event_ts#4, amount#5, region#6]
+Arguments: [row_number() windowspecdefinition(user_id#1, event_ts#4 DESC NULLS LAST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#279], [user_id#1], [event_ts#4 DESC NULLS LAST]
+
+(7) Sort [codegen id : 3]
+Input [6]: [user_id#1, event_type#3, event_ts#4, amount#5, region#6, rn#279]
+Arguments: [user_id#1 ASC NULLS FIRST, region#6 ASC NULLS FIRST], false, 0
+
+(8) Window
+Input [6]: [user_id#1, event_type#3, event_ts#4, amount#5, region#6, rn#279]
+Arguments: [sum(amount#5) windowspecdefinition(user_id#1, region#6, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS user_region_total#280], [user_id#1, region#6]
+
+(9) Exchange
+Input [7]: [user_id#1, event_type#3, event_ts#4, amount#5, region#6, rn#279, user_region_total#280]
+Arguments: hashpartitioning(event_type#3, region#6, 200), ENSURE_REQUIREMENTS, [plan_id=936]
+
+(10) Sort [codegen id : 4]
+Input [7]: [user_id#1, event_type#3, event_ts#4, amount#5, region#6, rn#279, user_region_total#280]
+Arguments: [event_type#3 ASC NULLS FIRST, region#6 ASC NULLS FIRST], false, 0
+
+(11) Window
+Input [7]: [user_id#1, event_type#3, event_ts#4, amount#5, region#6, rn#279, user_region_total#280]
+Arguments: [cast((avg(UnscaledValue(amount#5)) windowspecdefinition(event_type#3, region#6, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) / 100.0) as decimal(14,6)) AS type_region_avg#281], [event_type#3, region#6]
+
+(12) TakeOrderedAndProject
+Input [8]: [user_id#1, event_type#3, event_ts#4, amount#5, region#6, rn#279, user_region_total#280, type_region_avg#281]
+Arguments: 200, [user_id#1 ASC NULLS FIRST, event_ts#4 ASC NULLS FIRST], [user_id#1, region#6, event_type#3, amount#5, event_ts#4, rn#279, user_region_total#280, type_region_avg#281]
+
+
+Time taken: 0.167 seconds, Fetched 1 row(s)
+Time taken: 6.676 seconds
+Time taken: 0.165 seconds, Fetched 1 row(s)
+== Physical Plan ==
+TakeOrderedAndProject (19)
++- * Filter (18)
+   +- * HashAggregate (17)
+      +- Exchange (16)
+         +- * HashAggregate (15)
+            +- * HashAggregate (14)
+               +- Exchange (13)
+                  +- * HashAggregate (12)
+                     +- * Expand (11)
+                        +- * Project (10)
+                           +- * BroadcastHashJoin Inner BuildRight (9)
+                              :- * Filter (3)
+                              :  +- * ColumnarToRow (2)
+                              :     +- Scan parquet  (1)
+                              +- BroadcastExchange (8)
+                                 +- * Project (7)
+                                    +- * Filter (6)
+                                       +- * ColumnarToRow (5)
+                                          +- Scan parquet  (4)
+
+
+(1) Scan parquet 
+Output [4]: [user_id#1, product_id#2, event_type#3, amount#5]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/events]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:int,product_id:int,event_type:string,amount:decimal(10,2)>
+
+(2) ColumnarToRow [codegen id : 2]
+Input [4]: [user_id#1, product_id#2, event_type#3, amount#5]
+
+(3) Filter [codegen id : 2]
+Input [4]: [user_id#1, product_id#2, event_type#3, amount#5]
+Condition : isnotnull(user_id#1)
+
+(4) Scan parquet 
+Output [2]: [user_id#16, is_active#22]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/users]
+PushedFilters: [IsNotNull(is_active), EqualTo(is_active,true), IsNotNull(user_id)]
+ReadSchema: struct<user_id:int,is_active:boolean>
+
+(5) ColumnarToRow [codegen id : 1]
+Input [2]: [user_id#16, is_active#22]
+
+(6) Filter [codegen id : 1]
+Input [2]: [user_id#16, is_active#22]
+Condition : ((isnotnull(is_active#22) AND is_active#22) AND isnotnull(user_id#16))
+
+(7) Project [codegen id : 1]
+Output [1]: [user_id#16]
+Input [2]: [user_id#16, is_active#22]
+
+(8) BroadcastExchange
+Input [1]: [user_id#16]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, true] as bigint)),false), [plan_id=1155]
+
+(9) BroadcastHashJoin [codegen id : 2]
+Left keys [1]: [user_id#1]
+Right keys [1]: [user_id#16]
+Join type: Inner
+Join condition: None
+
+(10) Project [codegen id : 2]
+Output [4]: [user_id#1, product_id#2, event_type#3, amount#5]
+Input [5]: [user_id#1, product_id#2, event_type#3, amount#5, user_id#16]
+
+(11) Expand [codegen id : 2]
+Input [4]: [user_id#1, product_id#2, event_type#3, amount#5]
+Arguments: [[user_id#1, null, null, 0, amount#5], [user_id#1, product_id#2, null, 1, null], [user_id#1, null, event_type#3, 2, null]], [user_id#1, e.product_id#1119, e.event_type#1120, gid#1118, e.amount#1121]
+
+(12) HashAggregate [codegen id : 2]
+Input [5]: [user_id#1, e.product_id#1119, e.event_type#1120, gid#1118, e.amount#1121]
+Keys [4]: [user_id#1, e.product_id#1119, e.event_type#1120, gid#1118]
+Functions [2]: [partial_count(1), partial_sum(e.amount#1121)]
+Aggregate Attributes [3]: [count#1138L, sum#1139, isEmpty#1140]
+Results [7]: [user_id#1, e.product_id#1119, e.event_type#1120, gid#1118, count#1141L, sum#1142, isEmpty#1143]
+
+(13) Exchange
+Input [7]: [user_id#1, e.product_id#1119, e.event_type#1120, gid#1118, count#1141L, sum#1142, isEmpty#1143]
+Arguments: hashpartitioning(user_id#1, e.product_id#1119, e.event_type#1120, gid#1118, 200), ENSURE_REQUIREMENTS, [plan_id=1162]
+
+(14) HashAggregate [codegen id : 3]
+Input [7]: [user_id#1, e.product_id#1119, e.event_type#1120, gid#1118, count#1141L, sum#1142, isEmpty#1143]
+Keys [4]: [user_id#1, e.product_id#1119, e.event_type#1120, gid#1118]
+Functions [2]: [count(1), sum(e.amount#1121)]
+Aggregate Attributes [2]: [count(1)#1113L, sum(e.amount#1121)#1114]
+Results [6]: [user_id#1, e.product_id#1119, e.event_type#1120, gid#1118, count(1)#1113L AS count(1)#1122L, sum(e.amount#1121)#1114 AS sum(e.amount)#1124]
+
+(15) HashAggregate [codegen id : 3]
+Input [6]: [user_id#1, e.product_id#1119, e.event_type#1120, gid#1118, count(1)#1122L, sum(e.amount)#1124]
+Keys [1]: [user_id#1]
+Functions [4]: [partial_first(count(1)#1122L, true) FILTER (WHERE (gid#1118 = 0)), partial_first(sum(e.amount)#1124, true) FILTER (WHERE (gid#1118 = 0)), partial_count(e.product_id#1119) FILTER (WHERE (gid#1118 = 1)), partial_count(e.event_type#1120) FILTER (WHERE (gid#1118 = 2))]
+Aggregate Attributes [6]: [first#1126L, valueSet#1127, first#1128, valueSet#1129, count#1130L, count#1131L]
+Results [7]: [user_id#1, first#1132L, valueSet#1133, first#1134, valueSet#1135, count#1136L, count#1137L]
+
+(16) Exchange
+Input [7]: [user_id#1, first#1132L, valueSet#1133, first#1134, valueSet#1135, count#1136L, count#1137L]
+Arguments: hashpartitioning(user_id#1, 200), ENSURE_REQUIREMENTS, [plan_id=1167]
+
+(17) HashAggregate [codegen id : 4]
+Input [7]: [user_id#1, first#1132L, valueSet#1133, first#1134, valueSet#1135, count#1136L, count#1137L]
+Keys [1]: [user_id#1]
+Functions [4]: [first(count(1)#1122L, true), first(sum(e.amount)#1124, true), count(e.product_id#1119), count(e.event_type#1120)]
+Aggregate Attributes [4]: [first(count(1)#1122L) ignore nulls#1123L, first(sum(e.amount)#1124) ignore nulls#1125, count(e.product_id#1119)#1115L, count(e.event_type#1120)#1116L]
+Results [5]: [user_id#1, coalesce(first(count(1)#1122L) ignore nulls#1123L, 0) AS total_events#1104L, first(sum(e.amount)#1124) ignore nulls#1125 AS total_revenue#1105, count(e.product_id#1119)#1115L AS unique_products#1106L, count(e.event_type#1120)#1116L AS event_type_diversity#1107L]
+
+(18) Filter [codegen id : 4]
+Input [5]: [user_id#1, total_events#1104L, total_revenue#1105, unique_products#1106L, event_type_diversity#1107L]
+Condition : (total_events#1104L > 100)
+
+(19) TakeOrderedAndProject
+Input [5]: [user_id#1, total_events#1104L, total_revenue#1105, unique_products#1106L, event_type_diversity#1107L]
+Arguments: 50, [total_revenue#1105 DESC NULLS LAST], [user_id#1, total_events#1104L, total_revenue#1105, unique_products#1106L, event_type_diversity#1107L]
+
+
+1	100000	25005567.28	10	4
+32	5000	1277189.51	1	1
+71	5000	1265758.06	1	1
+12	5000	1261655.15	1	1
+22	5000	1261334.87	1	1
+31	5000	1258504.51	1	1
+41	5000	1253544.80	1	1
+52	5000	1251408.92	1	1
+92	5000	1251384.10	1	1
+101	5000	1250514.29	1	1
+62	5000	1249997.47	1	1
+11	5000	1246729.28	1	1
+81	5000	1245972.34	1	1
+82	5000	1245255.50	1	1
+61	5000	1244154.33	1	1
+72	5000	1240582.00	1	1
+102	5000	1240308.68	1	1
+51	5000	1233838.90	1	1
+206	500	133889.11	1	1
+383	500	132377.45	1	1
+118	500	131814.72	1	1
+116	500	131587.88	1	1
+303	500	131040.44	1	1
+326	500	131021.59	1	1
+397	500	130831.32	1	1
+277	500	130804.22	1	1
+394	500	130712.84	1	1
+429	500	130571.85	1	1
+484	500	130393.27	1	1
+314	500	130278.85	1	1
+358	500	130110.22	1	1
+486	500	130028.85	1	1
+333	500	130015.80	1	1
+227	500	129793.24	1	1
+157	500	129742.47	1	1
+138	500	129685.13	1	1
+247	500	129560.72	1	1
+249	500	129100.74	1	1
+418	500	129067.10	1	1
+387	500	129024.54	1	1
+213	500	128965.68	1	1
+487	500	128886.64	1	1
+137	500	128798.50	1	1
+234	500	128782.62	1	1
+223	500	128731.50	1	1
+424	500	128726.63	1	1
+323	500	128632.92	1	1
+488	500	128630.38	1	1
+447	500	128499.15	1	1
+103	500	128472.06	1	1
+Time taken: 4.951 seconds, Fetched 50 row(s)
+Time taken: 0.016 seconds, Fetched 1 row(s)
+spark.sql.adaptive.enabled	true
+spark.sql.adaptive.coalescePartitions.enabled	true
+Time taken: 0.014 seconds, Fetched 1 row(s)
+Time taken: 0.012 seconds, Fetched 1 row(s)
+spark.sql.adaptive.coalescePartitions.minPartitionSize	16MB
+spark.sql.adaptive.join.enabled	true
+Time taken: 0.01 seconds, Fetched 1 row(s)
+spark.sql.adaptive.skewJoin.enabled	true
+Time taken: 0.014 seconds, Fetched 1 row(s)
+spark.sql.adaptive.skewJoin.skewedPartitionFactor	5.0
+Time taken: 0.011 seconds, Fetched 1 row(s)
+Time taken: 0.013 seconds, Fetched 1 row(s)
+spark.sql.adaptive.advisoryPartitionSizeInBytes	64MB
+Time taken: 0.013 seconds, Fetched 1 row(s)
+spark.sql.adaptive.localShuffleReader.enabled	true
+Time taken: 0.083 seconds, Fetched 1 row(s)
+== Physical Plan ==
+AdaptiveSparkPlan (6)
++- TakeOrderedAndProject (5)
+   +- HashAggregate (4)
+      +- Exchange (3)
+         +- HashAggregate (2)
+            +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [2]: [user_id#1, amount#5]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/events]
+ReadSchema: struct<user_id:int,amount:decimal(10,2)>
+
+(2) HashAggregate
+Input [2]: [user_id#1, amount#5]
+Keys [1]: [user_id#1]
+Functions [3]: [partial_count(1), partial_sum(amount#5), partial_avg(UnscaledValue(amount#5))]
+Aggregate Attributes [5]: [count#1299L, sum#1300, isEmpty#1301, sum#1302, count#1303L]
+Results [6]: [user_id#1, count#1304L, sum#1305, isEmpty#1306, sum#1307, count#1308L]
+
+(3) Exchange
+Input [6]: [user_id#1, count#1304L, sum#1305, isEmpty#1306, sum#1307, count#1308L]
+Arguments: hashpartitioning(user_id#1, 200), ENSURE_REQUIREMENTS, [plan_id=1423]
+
+(4) HashAggregate
+Input [6]: [user_id#1, count#1304L, sum#1305, isEmpty#1306, sum#1307, count#1308L]
+Keys [1]: [user_id#1]
+Functions [3]: [count(1), sum(amount#5), avg(UnscaledValue(amount#5))]
+Aggregate Attributes [3]: [count(1)#1296L, sum(amount#5)#1297, avg(UnscaledValue(amount#5))#1298]
+Results [4]: [user_id#1, count(1)#1296L AS event_count#1288L, sum(amount#5)#1297 AS total_amount#1289, cast((avg(UnscaledValue(amount#5))#1298 / 100.0) as decimal(14,6)) AS avg_amount#1290]
+
+(5) TakeOrderedAndProject
+Input [4]: [user_id#1, event_count#1288L, total_amount#1289, avg_amount#1290]
+Arguments: 20, [total_amount#1289 DESC NULLS LAST], [user_id#1, event_count#1288L, total_amount#1289, avg_amount#1290]
+
+(6) AdaptiveSparkPlan
+Output [4]: [user_id#1, event_count#1288L, total_amount#1289, avg_amount#1290]
+Arguments: isFinalPlan=false
+
+
+Time taken: 1.163 seconds, Fetched 20 row(s)
+1	100000	25005567.28	250.055673
+32	5000	1277189.51	255.437902
+71	5000	1265758.06	253.151612
+12	5000	1261655.15	252.331030
+22	5000	1261334.87	252.266974
+31	5000	1258504.51	251.700902
+41	5000	1253544.80	250.708960
+52	5000	1251408.92	250.281784
+92	5000	1251384.10	250.276820
+101	5000	1250514.29	250.102858
+62	5000	1249997.47	249.999494
+21	5000	1249349.59	249.869918
+11	5000	1246729.28	249.345856
+81	5000	1245972.34	249.194468
+82	5000	1245255.50	249.051100
+61	5000	1244154.33	248.830866
+42	5000	1240756.92	248.151384
+72	5000	1240582.00	248.116400
+91	5000	1240530.46	248.106092
+102	5000	1240308.68	248.061736
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- TakeOrderedAndProject (11)
+   +- HashAggregate (10)
+      +- Exchange (9)
+         +- HashAggregate (8)
+            +- Project (7)
+               +- BroadcastHashJoin Inner BuildRight (6)
+                  :- Filter (2)
+                  :  +- Scan parquet  (1)
+                  +- BroadcastExchange (5)
+                     +- Filter (4)
+                        +- Scan parquet  (3)
+
+
+(1) Scan parquet 
+Output [3]: [event_id#0L, user_id#1, amount#5]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/events]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<event_id:bigint,user_id:int,amount:decimal(10,2)>
+
+(2) Filter
+Input [3]: [event_id#0L, user_id#1, amount#5]
+Condition : isnotnull(user_id#1)
+
+(3) Scan parquet 
+Output [3]: [user_id#16, region#19, tier#21]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/users]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:int,region:string,tier:string>
+
+(4) Filter
+Input [3]: [user_id#16, region#19, tier#21]
+Condition : isnotnull(user_id#16)
+
+(5) BroadcastExchange
+Input [3]: [user_id#16, region#19, tier#21]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=1521]
+
+(6) BroadcastHashJoin
+Left keys [1]: [user_id#1]
+Right keys [1]: [user_id#16]
+Join type: Inner
+Join condition: None
+
+(7) Project
+Output [5]: [event_id#0L, amount#5, user_id#16, region#19, tier#21]
+Input [6]: [event_id#0L, user_id#1, amount#5, user_id#16, region#19, tier#21]
+
+(8) HashAggregate
+Input [5]: [event_id#0L, amount#5, user_id#16, region#19, tier#21]
+Keys [3]: [user_id#16, region#19, tier#21]
+Functions [2]: [partial_count(event_id#0L), partial_sum(amount#5)]
+Aggregate Attributes [3]: [count#1346L, sum#1347, isEmpty#1348]
+Results [6]: [user_id#16, region#19, tier#21, count#1349L, sum#1350, isEmpty#1351]
+
+(9) Exchange
+Input [6]: [user_id#16, region#19, tier#21, count#1349L, sum#1350, isEmpty#1351]
+Arguments: hashpartitioning(user_id#16, region#19, tier#21, 200), ENSURE_REQUIREMENTS, [plan_id=1526]
+
+(10) HashAggregate
+Input [6]: [user_id#16, region#19, tier#21, count#1349L, sum#1350, isEmpty#1351]
+Keys [3]: [user_id#16, region#19, tier#21]
+Functions [2]: [count(event_id#0L), sum(amount#5)]
+Aggregate Attributes [2]: [count(event_id#0L)#1344L, sum(amount#5)#1345]
+Results [5]: [user_id#16, region#19, tier#21, count(event_id#0L)#1344L AS total_events#1337L, sum(amount#5)#1345 AS total_spent#1338]
+
+(11) TakeOrderedAndProject
+Input [5]: [user_id#16, region#19, tier#21, total_events#1337L, total_spent#1338]
+Arguments: 20, [total_spent#1338 DESC NULLS LAST], [user_id#16, region#19, tier#21, total_events#1337L, total_spent#1338]
+
+(12) AdaptiveSparkPlan
+Output [5]: [user_id#16, region#19, tier#21, total_events#1337L, total_spent#1338]
+Arguments: isFinalPlan=false
+
+
+Time taken: 0.064 seconds, Fetched 1 row(s)
+1	us-east	premium	100000	25005567.28
+32	us-east	enterprise	5000	1277189.51
+71	us-east	enterprise	5000	1265758.06
+12	us-east	free	5000	1261655.15
+22	us-east	premium	5000	1261334.87
+31	us-east	premium	5000	1258504.51
+41	us-east	enterprise	5000	1253544.80
+52	us-east	premium	5000	1251408.92
+92	us-east	enterprise	5000	1251384.10
+101	us-east	enterprise	5000	1250514.29
+62	us-east	enterprise	5000	1249997.47
+21	us-east	free	5000	1249349.59
+11	us-east	enterprise	5000	1246729.28
+81	us-east	free	5000	1245972.34
+82	us-east	premium	5000	1245255.50
+61	us-east	premium	5000	1244154.33
+42	us-east	free	5000	1240756.92
+72	us-east	free	5000	1240582.00
+91	us-east	premium	5000	1240530.46
+102	us-east	free	5000	1240308.68
+Time taken: 0.861 seconds, Fetched 20 row(s)
+== Physical Plan ==
+AdaptiveSparkPlan (21)
++- TakeOrderedAndProject (20)
+   +- HashAggregate (19)
+      +- Exchange (18)
+         +- HashAggregate (17)
+            +- HashAggregate (16)
+               +- Exchange (15)
+                  +- HashAggregate (14)
+                     +- Project (13)
+                        +- BroadcastHashJoin Inner BuildRight (12)
+                           :- Project (8)
+                           :  +- BroadcastHashJoin Inner BuildRight (7)
+                           :     :- Project (3)
+                           :     :  +- Filter (2)
+                           :     :     +- Scan parquet  (1)
+                           :     +- BroadcastExchange (6)
+                           :        +- Filter (5)
+                           :           +- Scan parquet  (4)
+                           +- BroadcastExchange (11)
+                              +- Filter (10)
+                                 +- Scan parquet  (9)
+
+
+(1) Scan parquet 
+Output [4]: [user_id#1, product_id#2, event_type#3, amount#5]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/events]
+PushedFilters: [IsNotNull(event_type), EqualTo(event_type,purchase), IsNotNull(user_id), IsNotNull(product_id)]
+ReadSchema: struct<user_id:int,product_id:int,event_type:string,amount:decimal(10,2)>
+
+(2) Filter
+Input [4]: [user_id#1, product_id#2, event_type#3, amount#5]
+Condition : (((isnotnull(event_type#3) AND (event_type#3 = purchase)) AND isnotnull(user_id#1)) AND isnotnull(product_id#2))
+
+(3) Project
+Output [3]: [user_id#1, product_id#2, amount#5]
+Input [4]: [user_id#1, product_id#2, event_type#3, amount#5]
+
+(4) Scan parquet 
+Output [2]: [user_id#16, region#19]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/users]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:int,region:string>
+
+(5) Filter
+Input [2]: [user_id#16, region#19]
+Condition : isnotnull(user_id#16)
+
+(6) BroadcastExchange
+Input [2]: [user_id#16, region#19]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=1760]
+
+(7) BroadcastHashJoin
+Left keys [1]: [user_id#1]
+Right keys [1]: [user_id#16]
+Join type: Inner
+Join condition: None
+
+(8) Project
+Output [4]: [user_id#1, product_id#2, amount#5, region#19]
+Input [5]: [user_id#1, product_id#2, amount#5, user_id#16, region#19]
+
+(9) Scan parquet 
+Output [3]: [product_id#30, product_name#31, category#32]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/products]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:int,product_name:string,category:string>
+
+(10) Filter
+Input [3]: [product_id#30, product_name#31, category#32]
+Condition : isnotnull(product_id#30)
+
+(11) BroadcastExchange
+Input [3]: [product_id#30, product_name#31, category#32]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=1764]
+
+(12) BroadcastHashJoin
+Left keys [1]: [product_id#2]
+Right keys [1]: [product_id#30]
+Join type: Inner
+Join condition: None
+
+(13) Project
+Output [5]: [user_id#1, amount#5, region#19, product_name#31, category#32]
+Input [7]: [user_id#1, product_id#2, amount#5, region#19, product_id#30, product_name#31, category#32]
+
+(14) HashAggregate
+Input [5]: [user_id#1, amount#5, region#19, product_name#31, category#32]
+Keys [4]: [category#32, product_name#31, region#19, user_id#1]
+Functions [2]: [partial_count(1), partial_sum(amount#5)]
+Aggregate Attributes [2]: [count(1)#1382L, sum(amount#5)#1383]
+Results [7]: [category#32, product_name#31, region#19, user_id#1, count#1386L, sum#1389, isEmpty#1390]
+
+(15) Exchange
+Input [7]: [category#32, product_name#31, region#19, user_id#1, count#1386L, sum#1389, isEmpty#1390]
+Arguments: hashpartitioning(category#32, product_name#31, region#19, user_id#1, 200), ENSURE_REQUIREMENTS, [plan_id=1769]
+
+(16) HashAggregate
+Input [7]: [category#32, product_name#31, region#19, user_id#1, count#1386L, sum#1389, isEmpty#1390]
+Keys [4]: [category#32, product_name#31, region#19, user_id#1]
+Functions [2]: [merge_count(1), merge_sum(amount#5)]
+Aggregate Attributes [2]: [count(1)#1382L, sum(amount#5)#1383]
+Results [7]: [category#32, product_name#31, region#19, user_id#1, count#1386L, sum#1389, isEmpty#1390]
+
+(17) HashAggregate
+Input [7]: [category#32, product_name#31, region#19, user_id#1, count#1386L, sum#1389, isEmpty#1390]
+Keys [3]: [category#32, product_name#31, region#19]
+Functions [3]: [merge_count(1), merge_sum(amount#5), partial_count(distinct user_id#1)]
+Aggregate Attributes [3]: [count(1)#1382L, sum(amount#5)#1383, count(user_id#1)#1384L]
+Results [7]: [category#32, product_name#31, region#19, count#1386L, sum#1389, isEmpty#1390, count#1393L]
+
+(18) Exchange
+Input [7]: [category#32, product_name#31, region#19, count#1386L, sum#1389, isEmpty#1390, count#1393L]
+Arguments: hashpartitioning(category#32, product_name#31, region#19, 200), ENSURE_REQUIREMENTS, [plan_id=1773]
+
+(19) HashAggregate
+Input [7]: [category#32, product_name#31, region#19, count#1386L, sum#1389, isEmpty#1390, count#1393L]
+Keys [3]: [category#32, product_name#31, region#19]
+Functions [3]: [count(1), sum(amount#5), count(distinct user_id#1)]
+Aggregate Attributes [3]: [count(1)#1382L, sum(amount#5)#1383, count(user_id#1)#1384L]
+Results [6]: [category#32, product_name#31, region#19, count(1)#1382L AS event_count#1374L, sum(amount#5)#1383 AS revenue#1375, count(user_id#1)#1384L AS unique_users#1376L]
+
+(20) TakeOrderedAndProject
+Input [6]: [category#32, product_name#31, region#19, event_count#1374L, revenue#1375, unique_users#1376L]
+Arguments: 30, [revenue#1375 DESC NULLS LAST], [category#32, product_name#31, region#19, event_count#1374L, revenue#1375, unique_users#1376L]
+
+(21) AdaptiveSparkPlan
+Output [6]: [category#32, product_name#31, region#19, event_count#1374L, revenue#1375, unique_users#1376L]
+Arguments: isFinalPlan=false
+
+
+Time taken: 0.08 seconds, Fetched 1 row(s)
+Clothing	Product_6	us-east	5000	1265040.41	1
+Home	Product_12	us-east	5000	1249349.59	1
+Home	Product_22	us-east	5000	1245972.34	1
+Home	Product_2	us-east	5000	1244154.33	1
+Clothing	Product_16	us-east	5000	1239370.19	1
+Books	Product_24	us-east	1000	255643.96	2
+Books	Product_4	us-east	1000	254016.88	2
+Electronics	Product_20	us-east	1000	251241.81	2
+Sports	Product_8	us-east	1000	248687.73	2
+Books	Product_4	us-west	500	131040.44	1
+Books	Product_24	us-west	500	128632.92	1
+Sports	Product_18	eu-west	500	128292.50	1
+Books	Product_24	eu-west	500	127492.93	1
+Sports	Product_18	us-west	500	127394.83	1
+Sports	Product_18	eu-east	500	126983.89	1
+Electronics	Product_10	us-east	500	126634.11	1
+Books	Product_14	us-east	500	125762.58	1
+Books	Product_14	eu-west	500	124893.70	1
+Electronics	Product_10	eu-west	500	124753.59	1
+Electronics	Product_10	eu-east	500	124320.87	1
+Electronics	Product_10	us-west	500	123958.30	1
+Books	Product_4	eu-west	500	123852.02	1
+Books	Product_14	us-west	500	123619.52	1
+Sports	Product_8	eu-west	500	122590.86	1
+Electronics	Product_20	eu-west	500	122543.80	1
+Sports	Product_18	us-east	500	122230.24	1
+Sports	Product_8	us-west	500	121626.16	1
+Electronics	Product_20	us-west	500	120957.21	1
+Books	Product_14	eu-east	500	120372.33	1
+Time taken: 0.671 seconds, Fetched 29 row(s)
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- Sort (11)
+   +- Exchange (10)
+      +- HashAggregate (9)
+         +- Exchange (8)
+            +- HashAggregate (7)
+               +- BroadcastHashJoin LeftSemi BuildRight (6)
+                  :- Scan parquet  (1)
+                  +- BroadcastExchange (5)
+                     +- Project (4)
+                        +- Filter (3)
+                           +- Scan parquet  (2)
+
+
+(1) Scan parquet 
+Output [3]: [event_type#3, amount#5, region#6]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/events]
+ReadSchema: struct<event_type:string,amount:decimal(10,2),region:string>
+
+(2) Scan parquet 
+Output [3]: [region#19, tier#21, is_active#22]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/users]
+PushedFilters: [IsNotNull(tier), IsNotNull(is_active), EqualTo(tier,enterprise), EqualTo(is_active,true)]
+ReadSchema: struct<region:string,tier:string,is_active:boolean>
+
+(3) Filter
+Input [3]: [region#19, tier#21, is_active#22]
+Condition : (((isnotnull(tier#21) AND isnotnull(is_active#22)) AND (tier#21 = enterprise)) AND is_active#22)
+
+(4) Project
+Output [1]: [region#19]
+Input [3]: [region#19, tier#21, is_active#22]
+
+(5) BroadcastExchange
+Input [1]: [region#19]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=2176]
+
+(6) BroadcastHashJoin
+Left keys [1]: [region#6]
+Right keys [1]: [region#19]
+Join type: LeftSemi
+Join condition: None
+
+(7) HashAggregate
+Input [3]: [event_type#3, amount#5, region#6]
+Keys [2]: [region#6, event_type#3]
+Functions [2]: [partial_count(1), partial_sum(amount#5)]
+Aggregate Attributes [3]: [count#1468L, sum#1469, isEmpty#1470]
+Results [5]: [region#6, event_type#3, count#1471L, sum#1472, isEmpty#1473]
+
+(8) Exchange
+Input [5]: [region#6, event_type#3, count#1471L, sum#1472, isEmpty#1473]
+Arguments: hashpartitioning(region#6, event_type#3, 200), ENSURE_REQUIREMENTS, [plan_id=2180]
+
+(9) HashAggregate
+Input [5]: [region#6, event_type#3, count#1471L, sum#1472, isEmpty#1473]
+Keys [2]: [region#6, event_type#3]
+Functions [2]: [count(1), sum(amount#5)]
+Aggregate Attributes [2]: [count(1)#1466L, sum(amount#5)#1467]
+Results [4]: [region#6, event_type#3, count(1)#1466L AS event_count#1458L, sum(amount#5)#1467 AS total_amount#1459]
+
+(10) Exchange
+Input [4]: [region#6, event_type#3, event_count#1458L, total_amount#1459]
+Arguments: rangepartitioning(total_amount#1459 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=2183]
+
+(11) Sort
+Input [4]: [region#6, event_type#3, event_count#1458L, total_amount#1459]
+Arguments: [total_amount#1459 DESC NULLS LAST], true, 0
+
+(12) AdaptiveSparkPlan
+Output [4]: [region#6, event_type#3, event_count#1458L, total_amount#1459]
+Arguments: isFinalPlan=false
+
+
+Time taken: 0.076 seconds, Fetched 1 row(s)
+us-west	page_view	25000	6296933.39
+eu-west	purchase	25000	6295005.91
+eu-east	purchase	25000	6287632.48
+eu-west	add_to_cart	25000	6282219.68
+eu-east	add_to_cart	25000	6279037.47
+us-east	purchase	25000	6268398.46
+ap-south	purchase	25000	6262543.30
+ap-south	add_to_cart	25000	6260988.30
+us-east	click	25000	6259301.12
+us-east	add_to_cart	25000	6256386.75
+eu-west	click	25000	6248228.38
+us-west	click	25000	6245361.21
+ap-south	page_view	25000	6244513.79
+us-west	purchase	25000	6243535.35
+ap-south	click	25000	6238089.41
+eu-west	page_view	25000	6237653.44
+eu-east	page_view	25000	6236326.89
+us-west	add_to_cart	25000	6223777.63
+us-east	page_view	25000	6221480.95
+eu-east	click	25000	6211607.02
+Time taken: 1.135 seconds, Fetched 20 row(s)
+Time taken: 0.062 seconds, Fetched 1 row(s)
+== Physical Plan ==
+AdaptiveSparkPlan (13)
++- TakeOrderedAndProject (12)
+   +- Window (11)
+      +- Sort (10)
+         +- Exchange (9)
+            +- Window (8)
+               +- Sort (7)
+                  +- Window (6)
+                     +- Sort (5)
+                        +- Exchange (4)
+                           +- Project (3)
+                              +- Filter (2)
+                                 +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [5]: [user_id#1, event_type#3, event_ts#4, amount#5, region#6]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/events]
+PushedFilters: [IsNotNull(event_ts), GreaterThanOrEqual(event_ts,2025-03-01T00:00:00Z), LessThan(event_ts,2025-07-01T00:00:00Z)]
+ReadSchema: struct<user_id:int,event_type:string,event_ts:timestamp,amount:decimal(10,2),region:string>
+
+(2) Filter
+Input [5]: [user_id#1, event_type#3, event_ts#4, amount#5, region#6]
+Condition : ((isnotnull(event_ts#4) AND (event_ts#4 >= 2025-03-01 00:00:00)) AND (event_ts#4 < 2025-07-01 00:00:00))
+
+(3) Project
+Output [5]: [user_id#1, region#6, event_type#3, amount#5, event_ts#4]
+Input [5]: [user_id#1, event_type#3, event_ts#4, amount#5, region#6]
+
+(4) Exchange
+Input [5]: [user_id#1, region#6, event_type#3, amount#5, event_ts#4]
+Arguments: hashpartitioning(user_id#1, 200), ENSURE_REQUIREMENTS, [plan_id=2382]
+
+(5) Sort
+Input [5]: [user_id#1, region#6, event_type#3, amount#5, event_ts#4]
+Arguments: [user_id#1 ASC NULLS FIRST, event_ts#4 DESC NULLS LAST], false, 0
+
+(6) Window
+Input [5]: [user_id#1, region#6, event_type#3, amount#5, event_ts#4]
+Arguments: [row_number() windowspecdefinition(user_id#1, event_ts#4 DESC NULLS LAST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#1499], [user_id#1], [event_ts#4 DESC NULLS LAST]
+
+(7) Sort
+Input [6]: [user_id#1, region#6, event_type#3, amount#5, event_ts#4, rn#1499]
+Arguments: [user_id#1 ASC NULLS FIRST, region#6 ASC NULLS FIRST], false, 0
+
+(8) Window
+Input [6]: [user_id#1, region#6, event_type#3, amount#5, event_ts#4, rn#1499]
+Arguments: [sum(amount#5) windowspecdefinition(user_id#1, region#6, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS user_region_total#1500], [user_id#1, region#6]
+
+(9) Exchange
+Input [7]: [user_id#1, region#6, event_type#3, amount#5, event_ts#4, rn#1499, user_region_total#1500]
+Arguments: hashpartitioning(event_type#3, region#6, 200), ENSURE_REQUIREMENTS, [plan_id=2389]
+
+(10) Sort
+Input [7]: [user_id#1, region#6, event_type#3, amount#5, event_ts#4, rn#1499, user_region_total#1500]
+Arguments: [event_type#3 ASC NULLS FIRST, region#6 ASC NULLS FIRST], false, 0
+
+(11) Window
+Input [7]: [user_id#1, region#6, event_type#3, amount#5, event_ts#4, rn#1499, user_region_total#1500]
+Arguments: [cast((avg(UnscaledValue(amount#5)) windowspecdefinition(event_type#3, region#6, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) / 100.0) as decimal(14,6)) AS type_region_avg#1501], [event_type#3, region#6]
+
+(12) TakeOrderedAndProject
+Input [8]: [user_id#1, region#6, event_type#3, amount#5, event_ts#4, rn#1499, user_region_total#1500, type_region_avg#1501]
+Arguments: 200, [user_id#1 ASC NULLS FIRST, event_ts#4 ASC NULLS FIRST], [user_id#1, region#6, event_type#3, amount#5, event_ts#4, rn#1499, user_region_total#1500, type_region_avg#1501]
+
+(13) AdaptiveSparkPlan
+Output [8]: [user_id#1, region#6, event_type#3, amount#5, event_ts#4, rn#1499, user_region_total#1500, type_region_avg#1501]
+Arguments: isFinalPlan=false
+
+
+Time taken: 0.222 seconds
+Time taken: 0.07 seconds, Fetched 1 row(s)
+== Physical Plan ==
+AdaptiveSparkPlan (18)
++- TakeOrderedAndProject (17)
+   +- Filter (16)
+      +- HashAggregate (15)
+         +- Exchange (14)
+            +- HashAggregate (13)
+               +- HashAggregate (12)
+                  +- Exchange (11)
+                     +- HashAggregate (10)
+                        +- Expand (9)
+                           +- Project (8)
+                              +- BroadcastHashJoin Inner BuildRight (7)
+                                 :- Filter (2)
+                                 :  +- Scan parquet  (1)
+                                 +- BroadcastExchange (6)
+                                    +- Project (5)
+                                       +- Filter (4)
+                                          +- Scan parquet  (3)
+
+
+(1) Scan parquet 
+Output [4]: [user_id#1, product_id#2, event_type#3, amount#5]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/events]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:int,product_id:int,event_type:string,amount:decimal(10,2)>
+
+(2) Filter
+Input [4]: [user_id#1, product_id#2, event_type#3, amount#5]
+Condition : isnotnull(user_id#1)
+
+(3) Scan parquet 
+Output [2]: [user_id#16, is_active#22]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/benchmark/parquet/users]
+PushedFilters: [IsNotNull(is_active), EqualTo(is_active,true), IsNotNull(user_id)]
+ReadSchema: struct<user_id:int,is_active:boolean>
+
+(4) Filter
+Input [2]: [user_id#16, is_active#22]
+Condition : ((isnotnull(is_active#22) AND is_active#22) AND isnotnull(user_id#16))
+
+(5) Project
+Output [1]: [user_id#16]
+Input [2]: [user_id#16, is_active#22]
+
+(6) BroadcastExchange
+Input [1]: [user_id#16]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, true] as bigint)),false), [plan_id=2538]
+
+(7) BroadcastHashJoin
+Left keys [1]: [user_id#1]
+Right keys [1]: [user_id#16]
+Join type: Inner
+Join condition: None
+
+(8) Project
+Output [4]: [user_id#1, product_id#2, event_type#3, amount#5]
+Input [5]: [user_id#1, product_id#2, event_type#3, amount#5, user_id#16]
+
+(9) Expand
+Input [4]: [user_id#1, product_id#2, event_type#3, amount#5]
+Arguments: [[user_id#1, null, null, 0, amount#5], [user_id#1, product_id#2, null, 1, null], [user_id#1, null, event_type#3, 2, null]], [user_id#1, e.product_id#1539, e.event_type#1540, gid#1538, e.amount#1541]
+
+(10) HashAggregate
+Input [5]: [user_id#1, e.product_id#1539, e.event_type#1540, gid#1538, e.amount#1541]
+Keys [4]: [user_id#1, e.product_id#1539, e.event_type#1540, gid#1538]
+Functions [2]: [partial_count(1), partial_sum(e.amount#1541)]
+Aggregate Attributes [3]: [count#1558L, sum#1559, isEmpty#1560]
+Results [7]: [user_id#1, e.product_id#1539, e.event_type#1540, gid#1538, count#1561L, sum#1562, isEmpty#1563]
+
+(11) Exchange
+Input [7]: [user_id#1, e.product_id#1539, e.event_type#1540, gid#1538, count#1561L, sum#1562, isEmpty#1563]
+Arguments: hashpartitioning(user_id#1, e.product_id#1539, e.event_type#1540, gid#1538, 200), ENSURE_REQUIREMENTS, [plan_id=2544]
+
+(12) HashAggregate
+Input [7]: [user_id#1, e.product_id#1539, e.event_type#1540, gid#1538, count#1561L, sum#1562, isEmpty#1563]
+Keys [4]: [user_id#1, e.product_id#1539, e.event_type#1540, gid#1538]
+Functions [2]: [count(1), sum(e.amount#1541)]
+Aggregate Attributes [2]: [count(1)#1533L, sum(e.amount#1541)#1534]
+Results [6]: [user_id#1, e.product_id#1539, e.event_type#1540, gid#1538, count(1)#1533L AS count(1)#1542L, sum(e.amount#1541)#1534 AS sum(e.amount)#1544]
+
+(13) HashAggregate
+Input [6]: [user_id#1, e.product_id#1539, e.event_type#1540, gid#1538, count(1)#1542L, sum(e.amount)#1544]
+Keys [1]: [user_id#1]
+Functions [4]: [partial_first(count(1)#1542L, true) FILTER (WHERE (gid#1538 = 0)), partial_first(sum(e.amount)#1544, true) FILTER (WHERE (gid#1538 = 0)), partial_count(e.product_id#1539) FILTER (WHERE (gid#1538 = 1)), partial_count(e.event_type#1540) FILTER (WHERE (gid#1538 = 2))]
+Aggregate Attributes [6]: [first#1546L, valueSet#1547, first#1548, valueSet#1549, count#1550L, count#1551L]
+Results [7]: [user_id#1, first#1552L, valueSet#1553, first#1554, valueSet#1555, count#1556L, count#1557L]
+
+(14) Exchange
+Input [7]: [user_id#1, first#1552L, valueSet#1553, first#1554, valueSet#1555, count#1556L, count#1557L]
+Arguments: hashpartitioning(user_id#1, 200), ENSURE_REQUIREMENTS, [plan_id=2548]
+
+(15) HashAggregate
+Input [7]: [user_id#1, first#1552L, valueSet#1553, first#1554, valueSet#1555, count#1556L, count#1557L]
+Keys [1]: [user_id#1]
+Functions [4]: [first(count(1)#1542L, true), first(sum(e.amount)#1544, true), count(e.product_id#1539), count(e.event_type#1540)]
+Aggregate Attributes [4]: [first(count(1)#1542L) ignore nulls#1543L, first(sum(e.amount)#1544) ignore nulls#1545, count(e.product_id#1539)#1535L, count(e.event_type#1540)#1536L]
+Results [5]: [user_id#1, coalesce(first(count(1)#1542L) ignore nulls#1543L, 0) AS total_events#1524L, first(sum(e.amount)#1544) ignore nulls#1545 AS total_revenue#1525, count(e.product_id#1539)#1535L AS unique_products#1526L, count(e.event_type#1540)#1536L AS event_type_diversity#1527L]
+
+(16) Filter
+Input [5]: [user_id#1, total_events#1524L, total_revenue#1525, unique_products#1526L, event_type_diversity#1527L]
+Condition : (total_events#1524L > 100)
+
+(17) TakeOrderedAndProject
+Input [5]: [user_id#1, total_events#1524L, total_revenue#1525, unique_products#1526L, event_type_diversity#1527L]
+Arguments: 50, [total_revenue#1525 DESC NULLS LAST], [user_id#1, total_events#1524L, total_revenue#1525, unique_products#1526L, event_type_diversity#1527L]
+
+(18) AdaptiveSparkPlan
+Output [5]: [user_id#1, total_events#1524L, total_revenue#1525, unique_products#1526L, event_type_diversity#1527L]
+Arguments: isFinalPlan=false
+
+
+Time taken: 0.876 seconds, Fetched 50 row(s)
+1	100000	25005567.28	10	4
+32	5000	1277189.51	1	1
+71	5000	1265758.06	1	1
+12	5000	1261655.15	1	1
+22	5000	1261334.87	1	1
+31	5000	1258504.51	1	1
+41	5000	1253544.80	1	1
+52	5000	1251408.92	1	1
+92	5000	1251384.10	1	1
+101	5000	1250514.29	1	1
+62	5000	1249997.47	1	1
+11	5000	1246729.28	1	1
+81	5000	1245972.34	1	1
+82	5000	1245255.50	1	1
+61	5000	1244154.33	1	1
+72	5000	1240582.00	1	1
+102	5000	1240308.68	1	1
+51	5000	1233838.90	1	1
+206	500	133889.11	1	1
+383	500	132377.45	1	1
+118	500	131814.72	1	1
+116	500	131587.88	1	1
+303	500	131040.44	1	1
+326	500	131021.59	1	1
+397	500	130831.32	1	1
+277	500	130804.22	1	1
+394	500	130712.84	1	1
+429	500	130571.85	1	1
+484	500	130393.27	1	1
+314	500	130278.85	1	1
+358	500	130110.22	1	1
+486	500	130028.85	1	1
+333	500	130015.80	1	1
+227	500	129793.24	1	1
+157	500	129742.47	1	1
+138	500	129685.13	1	1
+247	500	129560.72	1	1
+249	500	129100.74	1	1
+418	500	129067.10	1	1
+387	500	129024.54	1	1
+213	500	128965.68	1	1
+487	500	128886.64	1	1
+137	500	128798.50	1	1
+234	500	128782.62	1	1
+223	500	128731.50	1	1
+424	500	128726.63	1	1
+323	500	128632.92	1	1
+488	500	128630.38	1	1
+447	500	128499.15	1	1
+103	500	128472.06	1	1

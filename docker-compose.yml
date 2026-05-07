@@ -1,47 +1,40 @@
-# Licensed to the Apache Software Foundation (ASF) under one
-# or more contributor license agreements.  See the NOTICE file
-# distributed with this work for additional information
-# regarding copyright ownership.  The ASF licenses this file
-# to you under the Apache License, Version 2.0 (the
-# "License"); you may not use this file except in compliance
-# with the License.  You may obtain a copy of the License at
-#
-#   http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing,
-# software distributed under the License is distributed on an
-# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-# KIND, either express or implied.  See the License for the
-# specific language governing permissions and limitations
-# under the License.
 ---
 services:
   spark-iceberg:
-    image: tabulario/spark-iceberg
-    container_name: spark-iceberg
     build: spark/
+    container_name: spark-iceberg
     networks:
-      iceberg_net:
+      - iceberg_net
     depends_on:
       - rest
       - minio
     volumes:
+      - ./spark/notebooks:/home/iceberg/notebooks
+      - ./data:/home/iceberg/data
       - ./warehouse:/home/iceberg/warehouse
-      - ./notebooks:/home/iceberg/notebooks/notebooks
+      - spark_events:/home/iceberg/spark-events
     environment:
       - AWS_ACCESS_KEY_ID=admin
       - AWS_SECRET_ACCESS_KEY=password
       - AWS_REGION=us-east-1
+      - SPARK_DRIVER_MEMORY=512m
+      - SPARK_EXECUTOR_MEMORY=512m
+      - JAVA_OPTS=-Xmx512m -Xms256m
     ports:
       - 8888:8888
-      - 8080:8080
+      - 8081:8080
       - 10000:10000
       - 10001:10001
+      - 4040:4040
+      - 4041:4041
+    mem_limit: 1g
+    memswap_limit: 2g
+
   rest:
     image: apache/iceberg-rest-fixture
     container_name: iceberg-rest
     networks:
-      iceberg_net:
+      - iceberg_net
     ports:
       - 8181:8181
     environment:
@@ -51,28 +44,41 @@ services:
       - CATALOG_WAREHOUSE=s3://warehouse/
       - CATALOG_IO__IMPL=org.apache.iceberg.aws.s3.S3FileIO
       - CATALOG_S3_ENDPOINT=http://minio:9000
+      - JAVA_OPTS=-Xmx256m -Xms128m
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8181/v1/config"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    mem_limit: 512m
+    memswap_limit: 1g
+
   minio:
     image: minio/minio
     container_name: minio
-    environment:
-      - MINIO_ROOT_USER=admin
-      - MINIO_ROOT_PASSWORD=password
-      - MINIO_DOMAIN=minio
     networks:
       iceberg_net:
         aliases:
           - warehouse.minio
+    environment:
+      - MINIO_ROOT_USER=admin
+      - MINIO_ROOT_PASSWORD=password
+      - MINIO_DOMAIN=minio
     ports:
-      - 9001:9001
       - 9000:9000
+      - 9001:9001
     command: ["server", "/data", "--console-address", ":9001"]
+    volumes:
+      - minio_data:/data
+
   mc:
-    depends_on:
-      - minio
     image: minio/mc
     container_name: mc
     networks:
-      iceberg_net:
+      - iceberg_net
+    depends_on:
+      - minio
     environment:
       - AWS_ACCESS_KEY_ID=admin
       - AWS_SECRET_ACCESS_KEY=password
@@ -80,10 +86,102 @@ services:
     entrypoint: >
       /bin/sh -c "
       until (/usr/bin/mc alias set minio http://minio:9000 admin password) do echo '...waiting...' && sleep 1; done;
-      /usr/bin/mc rm -r --force minio/warehouse;
-      /usr/bin/mc mb minio/warehouse;
+      /usr/bin/mc mb --ignore-existing minio/warehouse;
       /usr/bin/mc anonymous set public minio/warehouse;
       tail -f /dev/null
       "
+
+  postgres:
+    image: postgres:15
+    container_name: airflow-postgres
+    networks:
+      - iceberg_net
+    environment:
+      - POSTGRES_USER=airflow
+      - POSTGRES_PASSWORD=airflow
+      - POSTGRES_DB=airflow
+      - POSTGRES_SHARED_BUFFERS=64MB
+      - POSTGRES_MAX_CONNECTIONS=20
+      - POSTGRES_WORK_MEM=16MB
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow || exit 1"]
+      interval: 10s
+      retries: 15
+      start_period: 60s
+    mem_limit: 384m
+    memswap_limit: 768m
+
+  # Redis removed - not needed for SequentialExecutor
+
+  airflow-init:
+    build:
+      context: ./airflow
+      args:
+        DOCKER_GID: "1001"
+    container_name: airflow-init
+    networks:
+      - iceberg_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./airflow/logs:/opt/airflow/logs
+    environment:
+      - AIRFLOW__CORE__EXECUTOR=SequentialExecutor
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres/airflow
+      - AIRFLOW__CORE__FERNET_KEY=81HqDtbqAywKSOumSha3BqWU8NoFhZKON78V0GfKiE0=
+      - AIRFLOW__CORE__LOAD_EXAMPLES=false
+      - AWS_ACCESS_KEY_ID=admin
+      - AWS_SECRET_ACCESS_KEY=password
+      - AWS_REGION=us-east-1
+    entrypoint: /opt/airflow/scripts/entrypoint.sh
+    command: init
+    restart: "no"
+    mem_limit: 512m
+    memswap_limit: 1g
+
+  # airflow-webserver removed - using scheduler only for memory efficiency
+  # Access Spark UI directly at http://localhost:4040 for metrics
+
+  airflow-scheduler:
+    build:
+      context: ./airflow
+      args:
+        DOCKER_GID: "1001"
+    container_name: airflow-scheduler
+    networks:
+      - iceberg_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+      spark-iceberg:
+        condition: service_started
+      airflow-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./airflow/logs:/opt/airflow/logs
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - AIRFLOW__CORE__EXECUTOR=SequentialExecutor
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres/airflow
+      - AIRFLOW__CORE__FERNET_KEY=81HqDtbqAywKSOumSha3BqWU8NoFhZKON78V0GfKiE0=
+      - AIRFLOW__CORE__LOAD_EXAMPLES=false
+      - AWS_ACCESS_KEY_ID=admin
+      - AWS_SECRET_ACCESS_KEY=password
+      - AWS_REGION=us-east-1
+    entrypoint: /opt/airflow/scripts/entrypoint.sh
+    command: scheduler
+    mem_limit: 512m
+    memswap_limit: 1g
+
 networks:
   iceberg_net:
+
+volumes:
+  minio_data:
+  spark_events:
+  postgres_data:

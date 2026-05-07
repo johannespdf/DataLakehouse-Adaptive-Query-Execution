@@ -1,0 +1,3073 @@
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/05/06 14:21:49 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/05/06 14:21:50 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/05/06 14:21:51 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+26/05/06 14:21:51 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+26/05/06 14:21:51 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+Spark Web UI available at http://e5053de8fbbd:4041
+Spark master: local[*], Application Id: local-1778077310999
+Time taken: 1.568 seconds, Fetched 1 row(s)
+spark.sql.adaptive.enabled	false
+spark.sql.adaptive.coalescePartitions.enabled	false
+Time taken: 0.028 seconds, Fetched 1 row(s)
+spark.sql.adaptive.join.enabled	false
+Time taken: 0.039 seconds, Fetched 1 row(s)
+spark.sql.adaptive.skewJoin.enabled	false
+Time taken: 0.026 seconds, Fetched 1 row(s)
+Time taken: 6.042 seconds, Fetched 1 row(s)
+== Physical Plan ==
+* Sort (8)
++- Exchange (7)
+   +- * HashAggregate (6)
+      +- Exchange (5)
+         +- * HashAggregate (4)
+            +- * Filter (3)
+               +- * ColumnarToRow (2)
+                  +- BatchScan demo.bronze.events_raw (1)
+
+
+(1) BatchScan demo.bronze.events_raw
+Output [3]: [amount#53, region#54, dt#55]
+demo.bronze.events_raw (branch=null) [filters=dt IS NOT NULL, dt >= '2025-04-01', dt < '2025-07-01', groupedBy=]
+
+(2) ColumnarToRow [codegen id : 1]
+Input [3]: [amount#53, region#54, dt#55]
+
+(3) Filter [codegen id : 1]
+Input [3]: [amount#53, region#54, dt#55]
+Condition : ((isnotnull(dt#55) AND (dt#55 >= 2025-04-01)) AND (dt#55 < 2025-07-01))
+
+(4) HashAggregate [codegen id : 1]
+Input [3]: [amount#53, region#54, dt#55]
+Keys [2]: [dt#55, region#54]
+Functions [3]: [partial_count(1), partial_sum(amount#53), partial_avg(UnscaledValue(amount#53))]
+Aggregate Attributes [5]: [count#67L, sum#68, isEmpty#69, sum#70, count#71L]
+Results [7]: [dt#55, region#54, count#72L, sum#73, isEmpty#74, sum#75, count#76L]
+
+(5) Exchange
+Input [7]: [dt#55, region#54, count#72L, sum#73, isEmpty#74, sum#75, count#76L]
+Arguments: hashpartitioning(dt#55, region#54, 200), ENSURE_REQUIREMENTS, [plan_id=65]
+
+(6) HashAggregate [codegen id : 2]
+Input [7]: [dt#55, region#54, count#72L, sum#73, isEmpty#74, sum#75, count#76L]
+Keys [2]: [dt#55, region#54]
+Functions [3]: [count(1), sum(amount#53), avg(UnscaledValue(amount#53))]
+Aggregate Attributes [3]: [count(1)#56L, sum(amount#53)#57, avg(UnscaledValue(amount#53))#58]
+Results [5]: [dt#55, region#54, count(1)#56L AS event_count#40L, sum(amount#53)#57 AS total_amount#41, cast((avg(UnscaledValue(amount#53))#58 / 100.0) as decimal(14,6)) AS avg_amount#42]
+
+(7) Exchange
+Input [5]: [dt#55, region#54, event_count#40L, total_amount#41, avg_amount#42]
+Arguments: rangepartitioning(dt#55 ASC NULLS FIRST, total_amount#41 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=69]
+
+(8) Sort [codegen id : 3]
+Input [5]: [dt#55, region#54, event_count#40L, total_amount#41, avg_amount#42]
+Arguments: [dt#55 ASC NULLS FIRST, total_amount#41 DESC NULLS LAST], true, 0
+
+
+2025-04-01	us-east	1370	343895.05	251.018285
+2025-04-02	us-west	1370	343069.22	250.415489
+2025-04-03	eu-west	1370	338237.35	246.888577
+2025-04-04	eu-east	1370	340100.41	248.248474
+2025-04-05	ap-south	1370	351010.63	256.212139
+2025-04-06	us-east	1370	343079.23	250.422796
+2025-04-07	us-west	1370	342657.58	250.115022
+2025-04-08	eu-west	1370	345893.10	252.476715
+2025-04-09	eu-east	1370	350739.90	256.014526
+2025-04-10	ap-south	1370	335998.74	245.254555
+2025-04-11	us-east	1370	345023.21	251.841759
+2025-04-12	us-west	1370	351297.07	256.421219
+2025-04-13	eu-west	1370	340741.59	248.716489
+2025-04-14	eu-east	1370	338686.20	247.216204
+2025-04-15	ap-south	1370	348385.40	254.295912
+2025-04-16	us-east	1370	326947.60	238.647883
+2025-04-17	us-west	1370	346050.34	252.591489
+2025-04-18	eu-west	1370	349789.63	255.320898
+2025-04-19	eu-east	1370	343838.62	250.977095
+2025-04-20	ap-south	1370	345656.96	252.304350
+2025-04-21	us-east	1370	346177.23	252.684109
+2025-04-22	us-west	1370	339204.90	247.594818
+2025-04-23	eu-west	1370	341679.61	249.401175
+2025-04-24	eu-east	1370	345210.14	251.978204
+2025-04-25	ap-south	1370	336557.77	245.662606
+2025-04-26	us-east	1370	343668.50	250.852920
+2025-04-27	us-west	1370	347985.81	254.004241
+2025-04-28	eu-west	1370	337731.55	246.519380
+2025-04-29	eu-east	1370	344014.77	251.105672
+2025-04-30	ap-south	1370	343495.35	250.726533
+2025-05-01	us-east	1370	334136.73	243.895423
+2025-05-02	us-west	1370	339730.23	247.978270
+2025-05-03	eu-west	1370	350716.48	255.997431
+2025-05-04	eu-east	1370	340333.00	248.418248
+2025-05-05	ap-south	1370	341730.66	249.438438
+2025-05-06	us-east	1370	342865.89	250.267073
+2025-05-07	us-west	1370	341271.64	249.103387
+2025-05-08	eu-west	1370	352316.60	257.165401
+2025-05-09	eu-east	1370	349884.89	255.390431
+2025-05-10	ap-south	1370	346253.38	252.739693
+2025-05-11	us-east	1370	344868.74	251.729007
+2025-05-12	us-west	1370	351068.04	256.254044
+2025-05-13	eu-west	1370	344469.90	251.437883
+2025-05-14	eu-east	1370	347656.80	253.764088
+2025-05-15	ap-south	1370	340347.70	248.428978
+2025-05-16	us-east	1370	335182.89	244.659044
+2025-05-17	us-west	1370	343797.60	250.947153
+2025-05-18	eu-west	1370	340474.60	248.521606
+2025-05-19	eu-east	1370	352115.03	257.018270
+2025-05-20	ap-south	1370	349357.54	255.005504
+2025-05-21	us-east	1370	336265.39	245.449190
+2025-05-22	us-west	1370	330579.65	241.299015
+2025-05-23	eu-west	1370	338102.58	246.790204
+2025-05-24	eu-east	1370	340644.99	248.645978
+2025-05-25	ap-south	1370	346839.47	253.167496
+2025-05-26	us-east	1370	336668.37	245.743336
+2025-05-27	us-west	1370	341677.25	249.399453
+2025-05-28	eu-west	1370	338705.06	247.229971
+2025-05-29	eu-east	1370	342453.05	249.965730
+2025-05-30	ap-south	1370	354265.98	258.588307
+2025-05-31	us-east	1370	342735.33	250.171774
+2025-06-01	us-west	1370	333163.22	243.184832
+2025-06-02	eu-west	1370	347945.34	253.974701
+2025-06-03	eu-east	1370	340028.81	248.196212
+2025-06-04	ap-south	1370	337582.51	246.410591
+2025-06-05	us-east	1370	344421.08	251.402248
+2025-06-06	us-west	1370	342150.38	249.744803
+2025-06-07	eu-west	1370	343827.96	250.969314
+2025-06-08	eu-east	1370	348066.08	254.062832
+2025-06-09	ap-south	1370	333737.18	243.603781
+2025-06-10	us-east	1370	345963.12	252.527825
+2025-06-11	us-west	1370	339421.44	247.752876
+2025-06-12	eu-west	1370	352917.33	257.603891
+2025-06-13	eu-east	1370	343020.40	250.379854
+2025-06-14	ap-south	1370	347857.06	253.910263
+2025-06-15	us-east	1370	344325.55	251.332518
+2025-06-16	us-west	1370	349644.45	255.214927
+2025-06-17	eu-west	1370	337257.21	246.173146
+2025-06-18	eu-east	1370	342365.69	249.901964
+2025-06-19	ap-south	1370	340422.52	248.483591
+2025-06-20	us-east	1370	337817.92	246.582423
+2025-06-21	us-west	1370	346186.04	252.690540
+2025-06-22	eu-west	1370	348631.41	254.475482
+2025-06-23	eu-east	1370	338070.21	246.766577
+2025-06-24	ap-south	1370	338079.36	246.773255
+2025-06-25	us-east	1370	342160.94	249.752511
+2025-06-26	us-west	1370	337778.13	246.553380
+2025-06-27	eu-west	1370	343715.27	250.887058
+2025-06-28	eu-east	1370	341234.34	249.076161
+2025-06-29	ap-south	1370	343041.48	250.395241
+2025-06-30	us-east	1370	334515.26	244.171723
+Time taken: 11.792 seconds, Fetched 91 row(s)
+== Physical Plan ==
+TakeOrderedAndProject (13)
++- * HashAggregate (12)
+   +- Exchange (11)
+      +- * HashAggregate (10)
+         +- * Project (9)
+            +- * BroadcastHashJoin Inner BuildRight (8)
+               :- * Filter (3)
+               :  +- * ColumnarToRow (2)
+               :     +- BatchScan demo.bronze.events_raw (1)
+               +- BroadcastExchange (7)
+                  +- * Filter (6)
+                     +- * ColumnarToRow (5)
+                        +- BatchScan demo.bronze.users_raw (4)
+
+
+(1) BatchScan demo.bronze.events_raw
+Output [3]: [user_id#146, amount#150, dt#152]
+demo.bronze.events_raw (branch=null) [filters=dt IS NOT NULL, dt >= '2025-03-01', dt < '2025-06-01', user_id IS NOT NULL, groupedBy=]
+
+(2) ColumnarToRow [codegen id : 2]
+Input [3]: [user_id#146, amount#150, dt#152]
+
+(3) Filter [codegen id : 2]
+Input [3]: [user_id#146, amount#150, dt#152]
+Condition : (((isnotnull(dt#152) AND (dt#152 >= 2025-03-01)) AND (dt#152 < 2025-06-01)) AND isnotnull(user_id#146))
+
+(4) BatchScan demo.bronze.users_raw
+Output [3]: [user_id#153, region#156, tier#158]
+demo.bronze.users_raw (branch=null) [filters=user_id IS NOT NULL, groupedBy=]
+
+(5) ColumnarToRow [codegen id : 1]
+Input [3]: [user_id#153, region#156, tier#158]
+
+(6) Filter [codegen id : 1]
+Input [3]: [user_id#153, region#156, tier#158]
+Condition : isnotnull(user_id#153)
+
+(7) BroadcastExchange
+Input [3]: [user_id#153, region#156, tier#158]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=219]
+
+(8) BroadcastHashJoin [codegen id : 2]
+Left keys [1]: [user_id#146]
+Right keys [1]: [user_id#153]
+Join type: Inner
+Join condition: None
+
+(9) Project [codegen id : 2]
+Output [5]: [user_id#146, amount#150, dt#152, region#156, tier#158]
+Input [6]: [user_id#146, amount#150, dt#152, user_id#153, region#156, tier#158]
+
+(10) HashAggregate [codegen id : 2]
+Input [5]: [user_id#146, amount#150, dt#152, region#156, tier#158]
+Keys [4]: [user_id#146, region#156, tier#158, dt#152]
+Functions [2]: [partial_count(1), partial_sum(amount#150)]
+Aggregate Attributes [3]: [count#178L, sum#179, isEmpty#180]
+Results [7]: [user_id#146, region#156, tier#158, dt#152, count#181L, sum#182, isEmpty#183]
+
+(11) Exchange
+Input [7]: [user_id#146, region#156, tier#158, dt#152, count#181L, sum#182, isEmpty#183]
+Arguments: hashpartitioning(user_id#146, region#156, tier#158, dt#152, 200), ENSURE_REQUIREMENTS, [plan_id=225]
+
+(12) HashAggregate [codegen id : 3]
+Input [7]: [user_id#146, region#156, tier#158, dt#152, count#181L, sum#182, isEmpty#183]
+Keys [4]: [user_id#146, region#156, tier#158, dt#152]
+Functions [2]: [count(1), sum(amount#150)]
+Aggregate Attributes [2]: [count(1)#160L, sum(amount#150)#161]
+Results [6]: [user_id#146, region#156, tier#158, dt#152, count(1)#160L AS daily_events#138L, sum(amount#150)#161 AS daily_revenue#139]
+
+(13) TakeOrderedAndProject
+Input [6]: [user_id#146, region#156, tier#158, dt#152, daily_events#138L, daily_revenue#139]
+Arguments: 50, [daily_revenue#139 DESC NULLS LAST], [user_id#146, region#156, tier#158, dt#152, daily_events#138L, daily_revenue#139]
+
+
+Time taken: 2.025 seconds, Fetched 1 row(s)
+Time taken: 2.625 seconds, Fetched 50 row(s)
+1	us-east	premium	2025-03-12	1370	349340.17
+1	us-east	premium	2025-03-07	1370	347334.85
+1	us-east	premium	2025-04-21	1370	346177.23
+1	us-east	premium	2025-04-11	1370	345023.21
+1	us-east	premium	2025-05-11	1370	344868.74
+1	us-east	premium	2025-03-02	1370	344387.07
+1	us-east	premium	2025-03-17	1370	344334.01
+1	us-east	premium	2025-03-22	1370	344188.41
+1	us-east	premium	2025-03-27	1370	343995.92
+1	us-east	premium	2025-04-01	1370	343895.05
+1	us-east	premium	2025-04-26	1370	343668.50
+1	us-east	premium	2025-04-06	1370	343079.23
+1	us-east	premium	2025-05-06	1370	342865.89
+1	us-east	premium	2025-05-31	1370	342735.33
+1	us-east	premium	2025-05-26	1370	336668.37
+1	us-east	premium	2025-05-21	1370	336265.39
+1	us-east	premium	2025-05-16	1370	335182.89
+1	us-east	premium	2025-05-01	1370	334136.73
+1	us-east	premium	2025-04-16	1370	326947.60
+31	us-east	premium	2025-04-17	68	20705.96
+71	us-east	enterprise	2025-03-23	68	20377.97
+101	us-east	enterprise	2025-04-17	69	20221.74
+32	us-east	enterprise	2025-05-08	69	20098.94
+92	us-east	enterprise	2025-05-03	69	20015.51
+62	us-east	enterprise	2025-05-08	69	19841.78
+72	us-east	free	2025-03-24	68	19834.93
+11	us-east	enterprise	2025-03-23	69	19739.34
+51	us-east	free	2025-04-12	68	19602.61
+102	us-east	free	2025-04-13	69	19526.33
+101	us-east	enterprise	2025-03-08	69	19444.64
+61	us-east	premium	2025-03-13	68	19251.45
+51	us-east	free	2025-03-23	69	19228.58
+71	us-east	enterprise	2025-03-08	69	19210.31
+12	us-east	free	2025-03-14	69	19208.74
+42	us-east	free	2025-03-19	69	19208.32
+32	us-east	enterprise	2025-05-13	69	19173.93
+31	us-east	premium	2025-05-17	69	19116.34
+71	us-east	enterprise	2025-05-17	69	19115.31
+21	us-east	free	2025-04-27	69	19088.02
+81	us-east	free	2025-04-27	69	19084.04
+101	us-east	enterprise	2025-05-02	68	19071.89
+102	us-east	free	2025-04-03	69	19067.92
+92	us-east	enterprise	2025-03-04	69	19062.09
+41	us-east	enterprise	2025-04-02	68	19050.41
+32	us-east	enterprise	2025-04-18	68	19032.68
+51	us-east	free	2025-04-07	68	19013.54
+41	us-east	enterprise	2025-05-02	68	18944.09
+91	us-east	premium	2025-03-08	68	18936.69
+12	us-east	free	2025-05-18	69	18879.80
+82	us-east	premium	2025-05-23	69	18838.00
+Time taken: 1.383 seconds, Fetched 1 row(s)
+== Physical Plan ==
+TakeOrderedAndProject (16)
++- * HashAggregate (15)
+   +- Exchange (14)
+      +- * HashAggregate (13)
+         +- * BroadcastHashJoin LeftSemi BuildRight (12)
+            :- * Filter (3)
+            :  +- * ColumnarToRow (2)
+            :     +- BatchScan demo.bronze.events_raw (1)
+            +- BroadcastExchange (11)
+               +- * HashAggregate (10)
+                  +- Exchange (9)
+                     +- * HashAggregate (8)
+                        +- * Project (7)
+                           +- * Filter (6)
+                              +- * ColumnarToRow (5)
+                                 +- BatchScan demo.bronze.users_raw (4)
+
+
+(1) BatchScan demo.bronze.events_raw
+Output [4]: [event_type#246, amount#248, region#249, dt#250]
+demo.bronze.events_raw (branch=null) [filters=dt IS NOT NULL, dt >= '2025-02-01', dt < '2025-08-01', groupedBy=]
+
+(2) ColumnarToRow [codegen id : 3]
+Input [4]: [event_type#246, amount#248, region#249, dt#250]
+
+(3) Filter [codegen id : 3]
+Input [4]: [event_type#246, amount#248, region#249, dt#250]
+Condition : ((isnotnull(dt#250) AND (dt#250 >= 2025-02-01)) AND (dt#250 < 2025-08-01))
+
+(4) BatchScan demo.bronze.users_raw
+Output [4]: [region#255, signup_date#256, tier#257, is_active#258]
+demo.bronze.users_raw (branch=null) [filters=tier IS NOT NULL, is_active IS NOT NULL, signup_date IS NOT NULL, tier = 'enterprise', is_active = true, signup_date < 20089, groupedBy=]
+
+(5) ColumnarToRow [codegen id : 1]
+Input [4]: [region#255, signup_date#256, tier#257, is_active#258]
+
+(6) Filter [codegen id : 1]
+Input [4]: [region#255, signup_date#256, tier#257, is_active#258]
+Condition : (((((isnotnull(tier#257) AND isnotnull(is_active#258)) AND isnotnull(signup_date#256)) AND (tier#257 = enterprise)) AND is_active#258) AND (signup_date#256 < 2025-01-01))
+
+(7) Project [codegen id : 1]
+Output [1]: [region#255]
+Input [4]: [region#255, signup_date#256, tier#257, is_active#258]
+
+(8) HashAggregate [codegen id : 1]
+Input [1]: [region#255]
+Keys [1]: [region#255]
+Functions: []
+Aggregate Attributes: []
+Results [1]: [region#255]
+
+(9) Exchange
+Input [1]: [region#255]
+Arguments: hashpartitioning(region#255, 200), ENSURE_REQUIREMENTS, [plan_id=424]
+
+(10) HashAggregate [codegen id : 2]
+Input [1]: [region#255]
+Keys [1]: [region#255]
+Functions: []
+Aggregate Attributes: []
+Results [1]: [region#255]
+
+(11) BroadcastExchange
+Input [1]: [region#255]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=428]
+
+(12) BroadcastHashJoin [codegen id : 3]
+Left keys [1]: [region#249]
+Right keys [1]: [region#255]
+Join type: LeftSemi
+Join condition: None
+
+(13) HashAggregate [codegen id : 3]
+Input [4]: [event_type#246, amount#248, region#249, dt#250]
+Keys [3]: [dt#250, region#249, event_type#246]
+Functions [2]: [partial_count(1), partial_sum(amount#248)]
+Aggregate Attributes [3]: [count#278L, sum#279, isEmpty#280]
+Results [6]: [dt#250, region#249, event_type#246, count#281L, sum#282, isEmpty#283]
+
+(14) Exchange
+Input [6]: [dt#250, region#249, event_type#246, count#281L, sum#282, isEmpty#283]
+Arguments: hashpartitioning(dt#250, region#249, event_type#246, 200), ENSURE_REQUIREMENTS, [plan_id=433]
+
+(15) HashAggregate [codegen id : 4]
+Input [6]: [dt#250, region#249, event_type#246, count#281L, sum#282, isEmpty#283]
+Keys [3]: [dt#250, region#249, event_type#246]
+Functions [2]: [count(1), sum(amount#248)]
+Aggregate Attributes [2]: [count(1)#251L, sum(amount#248)#269]
+Results [5]: [dt#250, region#249, event_type#246, count(1)#251L AS event_count#235L, sum(amount#248)#269 AS revenue#236]
+
+(16) TakeOrderedAndProject
+Input [5]: [dt#250, region#249, event_type#246, event_count#235L, revenue#236]
+Arguments: 100, [revenue#236 DESC NULLS LAST], [dt#250, region#249, event_type#246, event_count#235L, revenue#236]
+
+
+2025-03-23	us-west	click	343	94446.43
+2025-04-23	eu-west	purchase	342	93286.86
+2025-05-12	us-west	page_view	343	93100.78
+2025-02-16	us-west	add_to_cart	343	92708.50
+2025-06-02	eu-west	page_view	343	92223.67
+2025-04-04	eu-east	add_to_cart	343	92213.34
+2025-05-08	eu-west	purchase	343	91947.27
+2025-02-02	eu-west	add_to_cart	342	91931.21
+2025-05-19	eu-east	purchase	343	91428.92
+2025-06-12	eu-west	click	342	91219.68
+2025-02-02	eu-west	page_view	343	91209.96
+2025-02-22	eu-west	add_to_cart	342	91048.70
+2025-06-13	eu-east	page_view	343	91047.42
+2025-02-18	eu-east	click	343	90860.34
+2025-04-20	ap-south	add_to_cart	343	90811.61
+2025-06-16	us-west	page_view	342	90746.38
+2025-05-10	ap-south	add_to_cart	343	90735.71
+2025-03-11	ap-south	page_view	342	90646.97
+2025-06-10	us-east	click	343	90591.37
+2025-04-24	eu-east	page_view	342	90550.27
+2025-02-02	eu-west	purchase	342	90525.11
+2025-03-14	eu-west	add_to_cart	342	90522.30
+2025-07-01	us-west	page_view	342	90498.41
+2025-02-23	eu-east	add_to_cart	343	90475.99
+2025-07-06	us-west	click	342	90471.73
+2025-05-30	ap-south	add_to_cart	343	90446.06
+2025-05-09	eu-east	purchase	342	90445.27
+2025-04-12	us-west	click	343	90394.03
+2025-07-09	ap-south	add_to_cart	343	90312.53
+2025-04-05	ap-south	add_to_cart	343	90293.01
+2025-07-02	eu-west	add_to_cart	343	90251.77
+2025-05-05	ap-south	purchase	342	90239.02
+2025-05-20	ap-south	purchase	343	90223.73
+2025-06-02	eu-west	purchase	342	90211.00
+2025-07-06	us-west	page_view	342	90205.67
+2025-04-29	eu-east	add_to_cart	343	90191.85
+2025-07-04	ap-south	add_to_cart	342	90168.55
+2025-02-12	eu-west	page_view	342	90098.63
+2025-02-04	ap-south	page_view	342	90087.81
+2025-06-21	us-west	page_view	343	90069.39
+2025-05-26	us-east	click	343	90037.62
+2025-02-01	us-west	click	342	90024.22
+2025-06-12	eu-west	page_view	342	89968.26
+2025-07-25	us-east	page_view	342	89919.21
+2025-03-17	us-east	purchase	343	89882.25
+2025-03-22	us-east	page_view	343	89866.60
+2025-04-07	us-west	page_view	343	89865.29
+2025-07-31	us-west	purchase	343	89856.30
+2025-05-18	eu-west	add_to_cart	343	89805.89
+2025-02-15	us-east	purchase	342	89717.10
+2025-03-07	us-east	add_to_cart	343	89638.22
+2025-04-19	eu-east	page_view	343	89625.04
+2025-02-28	eu-east	purchase	343	89622.92
+2025-02-04	ap-south	click	342	89604.49
+2025-05-14	eu-east	add_to_cart	343	89584.69
+2025-02-17	eu-west	purchase	343	89577.01
+2025-04-18	eu-west	add_to_cart	342	89564.32
+2025-02-07	eu-west	purchase	342	89559.00
+2025-06-24	ap-south	add_to_cart	343	89543.61
+2025-04-13	eu-west	page_view	342	89517.90
+2025-06-09	ap-south	add_to_cart	342	89491.98
+2025-03-12	us-east	page_view	342	89485.32
+2025-06-04	ap-south	purchase	343	89373.85
+2025-04-26	us-east	purchase	343	89348.86
+2025-03-19	eu-west	click	343	89341.61
+2025-06-20	us-east	add_to_cart	343	89341.23
+2025-07-19	ap-south	click	342	89270.50
+2025-05-15	ap-south	page_view	342	89244.49
+2025-07-22	eu-west	click	342	89226.31
+2025-04-18	eu-west	click	342	89219.25
+2025-03-15	eu-east	click	343	89218.22
+2025-07-30	us-east	purchase	343	89211.34
+2025-03-04	eu-west	add_to_cart	343	89168.02
+2025-05-09	eu-east	page_view	343	89167.54
+2025-02-18	eu-east	purchase	342	89157.07
+2025-05-19	eu-east	click	342	89140.19
+2025-02-17	eu-west	add_to_cart	342	89109.76
+2025-07-04	ap-south	purchase	342	89099.66
+2025-03-20	eu-east	purchase	343	89089.79
+2025-06-15	us-east	add_to_cart	343	89086.74
+2025-04-14	eu-east	purchase	343	89084.37
+2025-03-24	eu-west	purchase	343	89059.33
+2025-07-24	ap-south	purchase	342	89019.03
+2025-06-08	eu-east	purchase	343	88975.05
+2025-05-30	ap-south	purchase	342	88942.48
+2025-04-09	eu-east	add_to_cart	343	88903.24
+2025-06-27	eu-west	purchase	342	88888.03
+2025-03-08	us-west	click	342	88864.56
+2025-05-06	us-east	page_view	342	88828.68
+2025-03-01	ap-south	purchase	343	88826.57
+2025-05-30	ap-south	click	343	88823.46
+2025-06-10	us-east	add_to_cart	342	88802.54
+2025-06-29	ap-south	add_to_cart	342	88800.83
+2025-05-23	eu-west	page_view	342	88795.01
+2025-05-25	ap-south	purchase	342	88789.04
+2025-07-17	eu-west	purchase	342	88785.43
+2025-03-27	us-east	add_to_cart	343	88750.98
+2025-04-27	us-west	purchase	342	88744.01
+2025-03-13	us-west	purchase	343	88736.51
+2025-07-03	eu-east	page_view	343	88727.64
+Time taken: 11.13 seconds, Fetched 100 row(s)
+Time taken: 0.218 seconds, Fetched 1 row(s)
+== Physical Plan ==
+TakeOrderedAndProject (22)
++- * HashAggregate (21)
+   +- Exchange (20)
+      +- * HashAggregate (19)
+         +- * HashAggregate (18)
+            +- Exchange (17)
+               +- * HashAggregate (16)
+                  +- * Project (15)
+                     +- * BroadcastHashJoin Inner BuildRight (14)
+                        :- * Filter (3)
+                        :  +- * ColumnarToRow (2)
+                        :     +- BatchScan demo.bronze.events_raw (1)
+                        +- BroadcastExchange (13)
+                           +- * BroadcastHashJoin LeftSemi BuildRight (12)
+                              :- * Filter (6)
+                              :  +- * ColumnarToRow (5)
+                              :     +- BatchScan demo.bronze.products_raw (4)
+                              +- BroadcastExchange (11)
+                                 +- * Project (10)
+                                    +- * Filter (9)
+                                       +- * ColumnarToRow (8)
+                                          +- BatchScan demo.bronze.products_raw (7)
+
+
+(1) BatchScan demo.bronze.events_raw
+Output [4]: [user_id#347, product_id#348, amount#351, dt#353]
+demo.bronze.events_raw (branch=null) [filters=dt IS NOT NULL, dt >= '2025-01-15', dt < '2025-05-15', product_id IS NOT NULL, groupedBy=]
+
+(2) ColumnarToRow [codegen id : 3]
+Input [4]: [user_id#347, product_id#348, amount#351, dt#353]
+
+(3) Filter [codegen id : 3]
+Input [4]: [user_id#347, product_id#348, amount#351, dt#353]
+Condition : (((isnotnull(dt#353) AND (dt#353 >= 2025-01-15)) AND (dt#353 < 2025-05-15)) AND isnotnull(product_id#348))
+
+(4) BatchScan demo.bronze.products_raw
+Output [2]: [product_id#354, category#356]
+demo.bronze.products_raw (branch=null) [filters=product_id IS NOT NULL, groupedBy=]
+
+(5) ColumnarToRow [codegen id : 2]
+Input [2]: [product_id#354, category#356]
+
+(6) Filter [codegen id : 2]
+Input [2]: [product_id#354, category#356]
+Condition : isnotnull(product_id#354)
+
+(7) BatchScan demo.bronze.products_raw
+Output [3]: [category#365, price#367, is_active#370]
+demo.bronze.products_raw (branch=null) [filters=price IS NOT NULL, is_active IS NOT NULL, price > 100.00, is_active = true, groupedBy=]
+
+(8) ColumnarToRow [codegen id : 1]
+Input [3]: [category#365, price#367, is_active#370]
+
+(9) Filter [codegen id : 1]
+Input [3]: [category#365, price#367, is_active#370]
+Condition : (((isnotnull(price#367) AND isnotnull(is_active#370)) AND (price#367 > 100.00)) AND is_active#370)
+
+(10) Project [codegen id : 1]
+Output [1]: [category#365]
+Input [3]: [category#365, price#367, is_active#370]
+
+(11) BroadcastExchange
+Input [1]: [category#365]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=691]
+
+(12) BroadcastHashJoin [codegen id : 2]
+Left keys [1]: [category#356]
+Right keys [1]: [category#365]
+Join type: LeftSemi
+Join condition: None
+
+(13) BroadcastExchange
+Input [2]: [product_id#354, category#356]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=695]
+
+(14) BroadcastHashJoin [codegen id : 3]
+Left keys [1]: [product_id#348]
+Right keys [1]: [product_id#354]
+Join type: Inner
+Join condition: None
+
+(15) Project [codegen id : 3]
+Output [4]: [user_id#347, amount#351, dt#353, category#356]
+Input [6]: [user_id#347, product_id#348, amount#351, dt#353, product_id#354, category#356]
+
+(16) HashAggregate [codegen id : 3]
+Input [4]: [user_id#347, amount#351, dt#353, category#356]
+Keys [3]: [category#356, dt#353, user_id#347]
+Functions [2]: [partial_count(1), partial_sum(amount#351)]
+Aggregate Attributes [2]: [count(1)#362L, sum(amount#351)#386]
+Results [6]: [category#356, dt#353, user_id#347, count#398L, sum#401, isEmpty#402]
+
+(17) Exchange
+Input [6]: [category#356, dt#353, user_id#347, count#398L, sum#401, isEmpty#402]
+Arguments: hashpartitioning(category#356, dt#353, user_id#347, 200), ENSURE_REQUIREMENTS, [plan_id=701]
+
+(18) HashAggregate [codegen id : 4]
+Input [6]: [category#356, dt#353, user_id#347, count#398L, sum#401, isEmpty#402]
+Keys [3]: [category#356, dt#353, user_id#347]
+Functions [2]: [merge_count(1), merge_sum(amount#351)]
+Aggregate Attributes [2]: [count(1)#362L, sum(amount#351)#386]
+Results [6]: [category#356, dt#353, user_id#347, count#398L, sum#401, isEmpty#402]
+
+(19) HashAggregate [codegen id : 4]
+Input [6]: [category#356, dt#353, user_id#347, count#398L, sum#401, isEmpty#402]
+Keys [2]: [category#356, dt#353]
+Functions [3]: [merge_count(1), merge_sum(amount#351), partial_count(distinct user_id#347)]
+Aggregate Attributes [3]: [count(1)#362L, sum(amount#351)#386, count(user_id#347)#387L]
+Results [6]: [category#356, dt#353, count#398L, sum#401, isEmpty#402, count#405L]
+
+(20) Exchange
+Input [6]: [category#356, dt#353, count#398L, sum#401, isEmpty#402, count#405L]
+Arguments: hashpartitioning(category#356, dt#353, 200), ENSURE_REQUIREMENTS, [plan_id=706]
+
+(21) HashAggregate [codegen id : 5]
+Input [6]: [category#356, dt#353, count#398L, sum#401, isEmpty#402, count#405L]
+Keys [2]: [category#356, dt#353]
+Functions [3]: [count(1), sum(amount#351), count(distinct user_id#347)]
+Aggregate Attributes [3]: [count(1)#362L, sum(amount#351)#386, count(user_id#347)#387L]
+Results [5]: [category#356, dt#353, count(1)#362L AS event_count#337L, sum(amount#351)#386 AS total_revenue#338, count(user_id#347)#387L AS unique_users#339L]
+
+(22) TakeOrderedAndProject
+Input [5]: [category#356, dt#353, event_count#337L, total_revenue#338, unique_users#339L]
+Arguments: 50, [total_revenue#338 DESC NULLS LAST], [category#356, dt#353, event_count#337L, total_revenue#338, unique_users#339L]
+
+
+Books	2025-01-24	685	181253.80	100
+Sports	2025-02-17	685	180466.27	46
+Books	2025-05-09	685	179793.45	100
+Electronics	2025-04-05	685	179599.84	100
+Home	2025-04-12	685	178864.75	46
+Sports	2025-04-18	685	178837.08	46
+Books	2025-01-29	685	178766.62	100
+Sports	2025-02-02	685	178456.93	46
+Books	2025-02-23	685	178306.15	100
+Home	2025-03-23	685	177694.57	46
+Clothing	2025-03-02	685	177522.27	1
+Sports	2025-05-03	685	177486.99	46
+Home	2025-05-12	685	177251.28	46
+Home	2025-02-01	685	176911.93	46
+Books	2025-02-18	685	176508.61	100
+Books	2025-04-09	685	176356.30	100
+Sports	2025-03-24	685	176277.34	46
+Sports	2025-02-12	685	176233.46	46
+Books	2025-03-25	685	175411.53	100
+Books	2025-05-14	685	175349.73	100
+Books	2025-04-24	685	175064.55	100
+Sports	2025-05-08	685	175023.78	46
+Clothing	2025-05-06	685	175011.05	1
+Books	2025-03-20	685	174582.37	100
+Sports	2025-01-18	685	174458.43	46
+Clothing	2025-03-07	685	174457.73	1
+Clothing	2025-03-12	685	174402.49	1
+Books	2025-03-15	685	174353.16	100
+Books	2025-04-19	685	174341.82	100
+Electronics	2025-05-05	685	174318.22	100
+Electronics	2025-02-14	685	174121.90	100
+Electronics	2025-03-11	685	174062.00	100
+Clothing	2025-03-17	685	173970.22	1
+Clothing	2025-01-26	685	173951.50	1
+Sports	2025-01-28	685	173474.97	46
+Home	2025-02-16	685	173424.41	46
+Home	2025-04-17	685	173384.01	46
+Home	2025-03-18	685	173286.95	46
+Clothing	2025-02-10	685	173157.40	1
+Electronics	2025-02-04	685	173032.62	100
+Home	2025-05-07	685	173021.30	46
+Home	2025-03-13	685	173007.93	46
+Sports	2025-04-08	685	173003.64	46
+Sports	2025-03-04	685	172962.68	46
+Home	2025-04-27	685	172909.86	46
+Clothing	2025-05-11	685	172672.86	1
+Electronics	2025-04-30	685	172583.87	100
+Clothing	2025-04-21	685	172478.25	1
+Books	2025-03-05	685	172399.05	100
+Home	2025-03-28	685	172024.43	46
+Time taken: 8.788 seconds, Fetched 50 row(s)
+Time taken: 0.27 seconds, Fetched 1 row(s)
+== Physical Plan ==
+TakeOrderedAndProject (25)
++- * HashAggregate (24)
+   +- Exchange (23)
+      +- * HashAggregate (22)
+         +- * HashAggregate (21)
+            +- Exchange (20)
+               +- * HashAggregate (19)
+                  +- * Project (18)
+                     +- * BroadcastHashJoin Inner BuildRight (17)
+                        :- * Project (11)
+                        :  +- * BroadcastHashJoin Inner BuildRight (10)
+                        :     :- * Project (4)
+                        :     :  +- * Filter (3)
+                        :     :     +- * ColumnarToRow (2)
+                        :     :        +- BatchScan demo.bronze.events_raw (1)
+                        :     +- BroadcastExchange (9)
+                        :        +- * Project (8)
+                        :           +- * Filter (7)
+                        :              +- * ColumnarToRow (6)
+                        :                 +- BatchScan demo.bronze.users_raw (5)
+                        +- BroadcastExchange (16)
+                           +- * Project (15)
+                              +- * Filter (14)
+                                 +- * ColumnarToRow (13)
+                                    +- BatchScan demo.bronze.products_raw (12)
+
+
+(1) BatchScan demo.bronze.events_raw
+Output [5]: [user_id#509, product_id#510, event_type#511, amount#513, dt#515]
+demo.bronze.events_raw (branch=null) [filters=event_type IS NOT NULL, dt IS NOT NULL, event_type = 'purchase', dt >= '2025-03-01', dt < '2025-09-01', user_id IS NOT NULL, product_id IS NOT NULL, groupedBy=]
+
+(2) ColumnarToRow [codegen id : 3]
+Input [5]: [user_id#509, product_id#510, event_type#511, amount#513, dt#515]
+
+(3) Filter [codegen id : 3]
+Input [5]: [user_id#509, product_id#510, event_type#511, amount#513, dt#515]
+Condition : ((((((isnotnull(event_type#511) AND isnotnull(dt#515)) AND (event_type#511 = purchase)) AND (dt#515 >= 2025-03-01)) AND (dt#515 < 2025-09-01)) AND isnotnull(user_id#509)) AND isnotnull(product_id#510))
+
+(4) Project [codegen id : 3]
+Output [4]: [user_id#509, product_id#510, amount#513, dt#515]
+Input [5]: [user_id#509, product_id#510, event_type#511, amount#513, dt#515]
+
+(5) BatchScan demo.bronze.users_raw
+Output [3]: [user_id#516, region#519, is_active#522]
+demo.bronze.users_raw (branch=null) [filters=is_active IS NOT NULL, is_active = true, user_id IS NOT NULL, groupedBy=]
+
+(6) ColumnarToRow [codegen id : 1]
+Input [3]: [user_id#516, region#519, is_active#522]
+
+(7) Filter [codegen id : 1]
+Input [3]: [user_id#516, region#519, is_active#522]
+Condition : ((isnotnull(is_active#522) AND is_active#522) AND isnotnull(user_id#516))
+
+(8) Project [codegen id : 1]
+Output [2]: [user_id#516, region#519]
+Input [3]: [user_id#516, region#519, is_active#522]
+
+(9) BroadcastExchange
+Input [2]: [user_id#516, region#519]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, true] as bigint)),false), [plan_id=1021]
+
+(10) BroadcastHashJoin [codegen id : 3]
+Left keys [1]: [user_id#509]
+Right keys [1]: [user_id#516]
+Join type: Inner
+Join condition: None
+
+(11) Project [codegen id : 3]
+Output [5]: [user_id#509, product_id#510, amount#513, dt#515, region#519]
+Input [6]: [user_id#509, product_id#510, amount#513, dt#515, user_id#516, region#519]
+
+(12) BatchScan demo.bronze.products_raw
+Output [3]: [product_id#523, category#525, is_active#530]
+demo.bronze.products_raw (branch=null) [filters=is_active IS NOT NULL, is_active = true, product_id IS NOT NULL, groupedBy=]
+
+(13) ColumnarToRow [codegen id : 2]
+Input [3]: [product_id#523, category#525, is_active#530]
+
+(14) Filter [codegen id : 2]
+Input [3]: [product_id#523, category#525, is_active#530]
+Condition : ((isnotnull(is_active#530) AND is_active#530) AND isnotnull(product_id#523))
+
+(15) Project [codegen id : 2]
+Output [2]: [product_id#523, category#525]
+Input [3]: [product_id#523, category#525, is_active#530]
+
+(16) BroadcastExchange
+Input [2]: [product_id#523, category#525]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, true] as bigint)),false), [plan_id=1030]
+
+(17) BroadcastHashJoin [codegen id : 3]
+Left keys [1]: [product_id#510]
+Right keys [1]: [product_id#523]
+Join type: Inner
+Join condition: None
+
+(18) Project [codegen id : 3]
+Output [5]: [user_id#509, amount#513, dt#515, region#519, category#525]
+Input [7]: [user_id#509, product_id#510, amount#513, dt#515, region#519, product_id#523, category#525]
+
+(19) HashAggregate [codegen id : 3]
+Input [5]: [user_id#509, amount#513, dt#515, region#519, category#525]
+Keys [4]: [region#519, category#525, dt#515, user_id#509]
+Functions [3]: [partial_count(1), partial_sum(amount#513), partial_avg(UnscaledValue(amount#513))]
+Aggregate Attributes [3]: [count(1)#531L, sum(amount#513)#532, avg(UnscaledValue(amount#513))#533]
+Results [9]: [region#519, category#525, dt#515, user_id#509, count#562L, sum#565, isEmpty#566, sum#569, count#570L]
+
+(20) Exchange
+Input [9]: [region#519, category#525, dt#515, user_id#509, count#562L, sum#565, isEmpty#566, sum#569, count#570L]
+Arguments: hashpartitioning(region#519, category#525, dt#515, user_id#509, 200), ENSURE_REQUIREMENTS, [plan_id=1036]
+
+(21) HashAggregate [codegen id : 4]
+Input [9]: [region#519, category#525, dt#515, user_id#509, count#562L, sum#565, isEmpty#566, sum#569, count#570L]
+Keys [4]: [region#519, category#525, dt#515, user_id#509]
+Functions [3]: [merge_count(1), merge_sum(amount#513), merge_avg(UnscaledValue(amount#513))]
+Aggregate Attributes [3]: [count(1)#531L, sum(amount#513)#532, avg(UnscaledValue(amount#513))#533]
+Results [9]: [region#519, category#525, dt#515, user_id#509, count#562L, sum#565, isEmpty#566, sum#569, count#570L]
+
+(22) HashAggregate [codegen id : 4]
+Input [9]: [region#519, category#525, dt#515, user_id#509, count#562L, sum#565, isEmpty#566, sum#569, count#570L]
+Keys [3]: [region#519, category#525, dt#515]
+Functions [4]: [merge_count(1), merge_sum(amount#513), merge_avg(UnscaledValue(amount#513)), partial_count(distinct user_id#509)]
+Aggregate Attributes [4]: [count(1)#531L, sum(amount#513)#532, avg(UnscaledValue(amount#513))#533, count(user_id#509)#534L]
+Results [9]: [region#519, category#525, dt#515, count#562L, sum#565, isEmpty#566, sum#569, count#570L, count#573L]
+
+(23) Exchange
+Input [9]: [region#519, category#525, dt#515, count#562L, sum#565, isEmpty#566, sum#569, count#570L, count#573L]
+Arguments: hashpartitioning(region#519, category#525, dt#515, 200), ENSURE_REQUIREMENTS, [plan_id=1041]
+
+(24) HashAggregate [codegen id : 5]
+Input [9]: [region#519, category#525, dt#515, count#562L, sum#565, isEmpty#566, sum#569, count#570L, count#573L]
+Keys [3]: [region#519, category#525, dt#515]
+Functions [4]: [count(1), sum(amount#513), avg(UnscaledValue(amount#513)), count(distinct user_id#509)]
+Aggregate Attributes [4]: [count(1)#531L, sum(amount#513)#532, avg(UnscaledValue(amount#513))#533, count(user_id#509)#534L]
+Results [7]: [region#519, category#525, dt#515, count(1)#531L AS event_count#499L, sum(amount#513)#532 AS revenue#500, cast((avg(UnscaledValue(amount#513))#533 / 100.0) as decimal(14,6)) AS avg_order_value#501, count(user_id#509)#534L AS unique_users#502L]
+
+(25) TakeOrderedAndProject
+Input [7]: [region#519, category#525, dt#515, event_count#499L, revenue#500, avg_order_value#501, unique_users#502L]
+Arguments: 100, [revenue#500 DESC NULLS LAST], [region#519, category#525, dt#515, event_count#499L, revenue#500, avg_order_value#501, unique_users#502L]
+
+
+us-east	Home	2025-06-11	137	37709.03	275.248394	2
+us-east	Home	2025-04-27	137	37517.16	273.847883	2
+us-east	Home	2025-03-18	137	36366.10	265.445985	2
+us-east	Home	2025-07-31	137	36052.60	263.157664	2
+us-east	Home	2025-07-16	137	35737.26	260.855912	2
+us-east	Home	2025-07-11	137	35483.78	259.005693	2
+us-east	Home	2025-03-13	137	35384.74	258.282774	2
+us-east	Home	2025-03-28	138	35371.79	256.317319	2
+us-east	Home	2025-06-16	137	35129.21	256.417591	2
+us-east	Home	2025-04-22	137	35101.17	256.212920	2
+us-east	Home	2025-03-23	137	34961.78	255.195474	2
+us-east	Home	2025-07-01	137	34852.44	254.397372	2
+us-east	Home	2025-06-01	138	34683.57	251.330217	2
+us-east	Home	2025-04-12	136	34664.41	254.885368	2
+us-east	Home	2025-04-07	137	34539.81	252.115401	2
+us-east	Home	2025-07-06	138	34447.63	249.620507	2
+us-east	Home	2025-08-15	137	34340.96	250.663942	2
+us-east	Home	2025-06-06	137	34289.80	250.290511	2
+us-east	Home	2025-04-02	137	34093.03	248.854234	2
+us-east	Home	2025-08-30	137	34084.76	248.793869	2
+us-east	Home	2025-05-27	137	33984.24	248.060146	2
+us-east	Home	2025-05-07	137	33868.58	247.215912	2
+us-east	Home	2025-05-12	137	33811.99	246.802847	2
+us-east	Home	2025-08-05	137	33463.19	244.256861	2
+us-east	Home	2025-06-26	137	33308.70	243.129197	2
+us-east	Home	2025-04-17	137	33177.26	242.169781	2
+us-east	Home	2025-07-26	137	32784.77	239.304891	2
+us-east	Home	2025-05-17	136	32769.00	240.948529	2
+us-east	Home	2025-07-21	136	32689.51	240.364044	2
+us-east	Home	2025-03-08	137	32625.58	238.142920	2
+us-east	Home	2025-05-22	137	32430.07	236.715839	2
+us-east	Home	2025-06-21	137	32371.53	236.288540	2
+us-east	Home	2025-08-10	137	32356.01	236.175255	2
+us-east	Home	2025-08-20	137	32184.30	234.921898	2
+us-east	Home	2025-03-03	137	32045.83	233.911168	2
+us-east	Home	2025-05-02	137	31852.91	232.502993	2
+us-east	Home	2025-08-25	136	31117.84	228.807647	2
+us-east	Clothing	2025-07-15	69	20105.80	291.388406	1
+us-east	Clothing	2025-03-07	69	19096.53	276.761304	1
+us-east	Clothing	2025-03-02	69	18893.80	273.823188	1
+us-east	Clothing	2025-08-24	69	18686.99	270.825942	1
+us-east	Clothing	2025-06-25	68	18569.89	273.086618	1
+us-east	Clothing	2025-04-11	69	18388.84	266.504928	1
+us-east	Clothing	2025-03-17	68	18353.55	269.905147	1
+us-east	Clothing	2025-05-16	69	18112.88	262.505507	1
+us-east	Clothing	2025-03-27	68	18072.51	265.772206	1
+us-east	Clothing	2025-08-14	69	18053.09	261.638986	1
+us-east	Clothing	2025-07-30	68	18029.81	265.144265	1
+us-east	Clothing	2025-07-20	69	18029.40	261.295652	1
+us-east	Clothing	2025-04-21	68	17927.81	263.644265	1
+us-east	Clothing	2025-05-11	69	17658.94	255.926667	1
+us-east	Clothing	2025-05-31	68	17596.35	258.769853	1
+us-east	Clothing	2025-07-05	68	17492.11	257.236912	1
+us-east	Clothing	2025-06-20	69	17486.58	253.428696	1
+us-east	Clothing	2025-06-30	68	17437.81	256.438382	1
+us-east	Clothing	2025-06-15	69	17393.54	252.080290	1
+us-east	Clothing	2025-08-29	68	17364.36	255.358235	1
+us-east	Clothing	2025-04-01	69	17201.23	249.293188	1
+us-east	Clothing	2025-04-26	68	17113.75	251.672794	1
+us-east	Clothing	2025-08-04	68	16978.70	249.686765	1
+us-east	Clothing	2025-06-05	69	16966.51	245.891449	1
+us-east	Clothing	2025-05-26	68	16909.66	248.671471	1
+us-east	Clothing	2025-04-16	68	16870.27	248.092206	1
+us-east	Clothing	2025-05-06	69	16852.77	244.243043	1
+us-east	Clothing	2025-07-10	69	16724.17	242.379275	1
+us-east	Clothing	2025-08-09	68	16682.12	245.325294	1
+us-east	Clothing	2025-03-12	69	16411.29	237.844783	1
+us-east	Clothing	2025-05-01	68	16364.51	240.654559	1
+us-east	Clothing	2025-04-06	69	16325.00	236.594203	1
+us-east	Clothing	2025-05-21	68	16296.20	239.650000	1
+us-east	Clothing	2025-08-19	69	16202.22	234.814783	1
+us-east	Clothing	2025-03-22	68	16114.90	236.983824	1
+us-east	Clothing	2025-06-10	69	16083.10	233.088406	1
+us-east	Clothing	2025-07-25	68	15886.63	233.626912	1
+eu-west	Books	2025-05-29	14	5027.44	359.102857	2
+eu-west	Electronics	2025-03-01	14	4901.43	350.102143	2
+us-east	Books	2025-05-04	14	4768.59	340.613571	2
+eu-west	Books	2025-05-19	14	4657.62	332.687143	2
+eu-west	Books	2025-03-10	14	4651.97	332.283571	2
+us-east	Books	2025-08-17	14	4515.56	322.540000	2
+us-west	Books	2025-04-14	14	4488.03	320.573571	2
+us-east	Books	2025-04-19	14	4475.96	319.711429	2
+us-west	Books	2025-04-29	14	4466.44	319.031429	2
+eu-west	Electronics	2025-05-30	14	4452.09	318.006429	2
+us-east	Books	2025-06-13	14	4431.54	316.538571	2
+eu-west	Electronics	2025-08-23	14	4403.27	314.519286	2
+us-east	Books	2025-07-08	13	4401.26	338.558462	2
+us-west	Books	2025-07-28	14	4364.48	311.748571	2
+eu-west	Electronics	2025-08-13	14	4276.21	305.443571	2
+eu-west	Electronics	2025-07-04	14	4252.93	303.780714	2
+us-east	Books	2025-03-25	14	4248.85	303.489286	2
+eu-west	Books	2025-08-22	14	4186.15	299.010714	2
+eu-west	Electronics	2025-05-20	14	4155.20	296.800000	2
+us-east	Books	2025-06-08	13	4148.60	319.123077	2
+us-east	Electronics	2025-07-04	13	4147.12	319.009231	2
+us-east	Books	2025-03-30	14	4123.53	294.537857	2
+us-east	Books	2025-08-07	14	4099.97	292.855000	2
+eu-west	Books	2025-04-24	14	4095.70	292.550000	2
+us-east	Electronics	2025-04-25	14	4091.18	292.227143	2
+us-east	Books	2025-06-03	14	4075.48	291.105714	2
+Time taken: 4.458 seconds, Fetched 100 row(s)
+== Physical Plan ==
+TakeOrderedAndProject (13)
++- * Project (12)
+   +- Window (11)
+      +- * Sort (10)
+         +- Window (9)
+            +- * Sort (8)
+               +- Exchange (7)
+                  +- Window (6)
+                     +- * Sort (5)
+                        +- Exchange (4)
+                           +- * Filter (3)
+                              +- * ColumnarToRow (2)
+                                 +- BatchScan demo.bronze.events_raw (1)
+
+
+(1) BatchScan demo.bronze.events_raw
+Output [5]: [user_id#704, event_type#706, amount#708, region#709, dt#710]
+demo.bronze.events_raw (branch=null) [filters=dt IS NOT NULL, amount IS NOT NULL, dt >= '2025-05-01', dt < '2025-08-01', amount > 25.00, groupedBy=]
+
+(2) ColumnarToRow [codegen id : 1]
+Input [5]: [user_id#704, event_type#706, amount#708, region#709, dt#710]
+
+(3) Filter [codegen id : 1]
+Input [5]: [user_id#704, event_type#706, amount#708, region#709, dt#710]
+Condition : ((((isnotnull(dt#710) AND isnotnull(amount#708)) AND (dt#710 >= 2025-05-01)) AND (dt#710 < 2025-08-01)) AND (amount#708 > 25.00))
+
+(4) Exchange
+Input [5]: [user_id#704, event_type#706, amount#708, region#709, dt#710]
+Arguments: hashpartitioning(user_id#704, 200), ENSURE_REQUIREMENTS, [plan_id=1328]
+
+(5) Sort [codegen id : 2]
+Input [5]: [user_id#704, event_type#706, amount#708, region#709, dt#710]
+Arguments: [user_id#704 ASC NULLS FIRST, dt#710 ASC NULLS FIRST], false, 0
+
+(6) Window
+Input [5]: [user_id#704, event_type#706, amount#708, region#709, dt#710]
+Arguments: [sum(amount#708) windowspecdefinition(user_id#704, dt#710 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, unboundedpreceding$(), currentrow$())) AS cumulative_spend#695], [user_id#704], [dt#710 ASC NULLS FIRST]
+
+(7) Exchange
+Input [6]: [user_id#704, event_type#706, amount#708, region#709, dt#710, cumulative_spend#695]
+Arguments: hashpartitioning(region#709, 200), ENSURE_REQUIREMENTS, [plan_id=1333]
+
+(8) Sort [codegen id : 3]
+Input [6]: [user_id#704, event_type#706, amount#708, region#709, dt#710, cumulative_spend#695]
+Arguments: [region#709 ASC NULLS FIRST, amount#708 DESC NULLS LAST], false, 0
+
+(9) Window
+Input [6]: [user_id#704, event_type#706, amount#708, region#709, dt#710, cumulative_spend#695]
+Arguments: [rank(amount#708) windowspecdefinition(region#709, amount#708 DESC NULLS LAST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS region_rank#697], [region#709], [amount#708 DESC NULLS LAST]
+
+(10) Sort [codegen id : 4]
+Input [7]: [user_id#704, event_type#706, amount#708, region#709, dt#710, cumulative_spend#695, region_rank#697]
+Arguments: [user_id#704 ASC NULLS FIRST, region#709 ASC NULLS FIRST], false, 0
+
+(11) Window
+Input [7]: [user_id#704, event_type#706, amount#708, region#709, dt#710, cumulative_spend#695, region_rank#697]
+Arguments: [count(1) windowspecdefinition(user_id#704, region#709, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS user_region_events#696L], [user_id#704, region#709]
+
+(12) Project [codegen id : 5]
+Output [8]: [user_id#704, dt#710, region#709, event_type#706, amount#708, cumulative_spend#695, user_region_events#696L, region_rank#697]
+Input [8]: [user_id#704, event_type#706, amount#708, region#709, dt#710, cumulative_spend#695, region_rank#697, user_region_events#696L]
+
+(13) TakeOrderedAndProject
+Input [8]: [user_id#704, dt#710, region#709, event_type#706, amount#708, cumulative_spend#695, user_region_events#696L, region_rank#697]
+Arguments: 500, [user_id#704 ASC NULLS FIRST, dt#710 ASC NULLS FIRST], [user_id#704, dt#710, region#709, event_type#706, amount#708, cumulative_spend#695, user_region_events#696L, region_rank#697]
+
+
+Time taken: 0.742 seconds, Fetched 1 row(s)
+1	2025-05-01	us-east	click	321.25	333315.65	24752	9248
+1	2025-05-01	us-east	page_view	141.63	333315.65	24752	18698
+1	2025-05-01	us-east	purchase	321.16	333315.65	24752	9258
+1	2025-05-01	us-east	page_view	321.75	333315.65	24752	9216
+1	2025-05-01	us-east	purchase	320.47	333315.65	24752	9284
+1	2025-05-01	us-east	purchase	499.32	333315.65	24752	36
+1	2025-05-01	us-east	click	320.27	333315.65	24752	9293
+1	2025-05-01	us-east	purchase	498.72	333315.65	24752	61
+1	2025-05-01	us-east	click	320.12	333315.65	24752	9302
+1	2025-05-01	us-east	purchase	498.25	333315.65	24752	83
+1	2025-05-01	us-east	add_to_cart	320.01	333315.65	24752	9307
+1	2025-05-01	us-east	click	497.80	333315.65	24752	104
+1	2025-05-01	us-east	click	319.55	333315.65	24752	9330
+1	2025-05-01	us-east	purchase	497.67	333315.65	24752	113
+1	2025-05-01	us-east	add_to_cart	319.49	333315.65	24752	9332
+1	2025-05-01	us-east	page_view	497.51	333315.65	24752	124
+1	2025-05-01	us-east	add_to_cart	319.31	333315.65	24752	9344
+1	2025-05-01	us-east	purchase	496.63	333315.65	24752	160
+1	2025-05-01	us-east	page_view	318.87	333315.65	24752	9373
+1	2025-05-01	us-east	purchase	496.36	333315.65	24752	170
+1	2025-05-01	us-east	page_view	318.28	333315.65	24752	9399
+1	2025-05-01	us-east	page_view	495.90	333315.65	24752	196
+1	2025-05-01	us-east	add_to_cart	316.81	333315.65	24752	9455
+1	2025-05-01	us-east	add_to_cart	495.38	333315.65	24752	221
+1	2025-05-01	us-east	page_view	316.35	333315.65	24752	9481
+1	2025-05-01	us-east	add_to_cart	494.87	333315.65	24752	246
+1	2025-05-01	us-east	purchase	315.54	333315.65	24752	9541
+1	2025-05-01	us-east	page_view	493.67	333315.65	24752	308
+1	2025-05-01	us-east	page_view	315.54	333315.65	24752	9541
+1	2025-05-01	us-east	click	493.63	333315.65	24752	312
+1	2025-05-01	us-east	click	315.54	333315.65	24752	9541
+1	2025-05-01	us-east	click	493.12	333315.65	24752	340
+1	2025-05-01	us-east	page_view	315.17	333315.65	24752	9558
+1	2025-05-01	us-east	purchase	492.33	333315.65	24752	376
+1	2025-05-01	us-east	page_view	315.13	333315.65	24752	9561
+1	2025-05-01	us-east	click	490.69	333315.65	24752	456
+1	2025-05-01	us-east	add_to_cart	314.88	333315.65	24752	9578
+1	2025-05-01	us-east	page_view	489.36	333315.65	24752	512
+1	2025-05-01	us-east	click	314.69	333315.65	24752	9589
+1	2025-05-01	us-east	purchase	486.78	333315.65	24752	672
+1	2025-05-01	us-east	add_to_cart	314.49	333315.65	24752	9600
+1	2025-05-01	us-east	page_view	485.56	333315.65	24752	751
+1	2025-05-01	us-east	purchase	314.41	333315.65	24752	9604
+1	2025-05-01	us-east	click	485.02	333315.65	24752	782
+1	2025-05-01	us-east	click	313.95	333315.65	24752	9628
+1	2025-05-01	us-east	purchase	484.35	333315.65	24752	812
+1	2025-05-01	us-east	purchase	313.60	333315.65	24752	9643
+1	2025-05-01	us-east	add_to_cart	483.56	333315.65	24752	861
+1	2025-05-01	us-east	click	313.30	333315.65	24752	9662
+1	2025-05-01	us-east	purchase	482.67	333315.65	24752	905
+1	2025-05-01	us-east	page_view	313.10	333315.65	24752	9673
+1	2025-05-01	us-east	page_view	482.39	333315.65	24752	914
+1	2025-05-01	us-east	click	312.88	333315.65	24752	9686
+1	2025-05-01	us-east	page_view	481.75	333315.65	24752	941
+1	2025-05-01	us-east	click	312.62	333315.65	24752	9699
+1	2025-05-01	us-east	click	480.13	333315.65	24752	1012
+1	2025-05-01	us-east	page_view	312.40	333315.65	24752	9716
+1	2025-05-01	us-east	add_to_cart	479.02	333315.65	24752	1063
+1	2025-05-01	us-east	page_view	312.36	333315.65	24752	9717
+1	2025-05-01	us-east	page_view	478.43	333315.65	24752	1095
+1	2025-05-01	us-east	add_to_cart	312.25	333315.65	24752	9722
+1	2025-05-01	us-east	purchase	476.69	333315.65	24752	1171
+1	2025-05-01	us-east	page_view	311.99	333315.65	24752	9737
+1	2025-05-01	us-east	add_to_cart	475.80	333315.65	24752	1216
+1	2025-05-01	us-east	add_to_cart	311.94	333315.65	24752	9740
+1	2025-05-01	us-east	page_view	474.64	333315.65	24752	1280
+1	2025-05-01	us-east	purchase	311.75	333315.65	24752	9752
+1	2025-05-01	us-east	click	473.89	333315.65	24752	1316
+1	2025-05-01	us-east	purchase	311.32	333315.65	24752	9773
+1	2025-05-01	us-east	add_to_cart	473.63	333315.65	24752	1340
+1	2025-05-01	us-east	purchase	310.09	333315.65	24752	9836
+1	2025-05-01	us-east	purchase	473.22	333315.65	24752	1368
+1	2025-05-01	us-east	click	309.54	333315.65	24752	9876
+1	2025-05-01	us-east	page_view	471.95	333315.65	24752	1424
+1	2025-05-01	us-east	add_to_cart	309.39	333315.65	24752	9881
+1	2025-05-01	us-east	click	471.19	333315.65	24752	1466
+1	2025-05-01	us-east	add_to_cart	309.27	333315.65	24752	9884
+1	2025-05-01	us-east	page_view	470.95	333315.65	24752	1487
+1	2025-05-01	us-east	add_to_cart	309.08	333315.65	24752	9892
+1	2025-05-01	us-east	click	470.25	333315.65	24752	1521
+1	2025-05-01	us-east	add_to_cart	309.02	333315.65	24752	9895
+1	2025-05-01	us-east	page_view	468.85	333315.65	24752	1606
+1	2025-05-01	us-east	page_view	308.92	333315.65	24752	9901
+1	2025-05-01	us-east	add_to_cart	468.11	333315.65	24752	1643
+1	2025-05-01	us-east	add_to_cart	308.90	333315.65	24752	9903
+1	2025-05-01	us-east	purchase	467.06	333315.65	24752	1690
+1	2025-05-01	us-east	purchase	308.75	333315.65	24752	9909
+1	2025-05-01	us-east	purchase	465.88	333315.65	24752	1737
+1	2025-05-01	us-east	click	307.82	333315.65	24752	9957
+1	2025-05-01	us-east	purchase	465.54	333315.65	24752	1758
+1	2025-05-01	us-east	purchase	307.15	333315.65	24752	9987
+1	2025-05-01	us-east	click	465.37	333315.65	24752	1766
+1	2025-05-01	us-east	page_view	306.91	333315.65	24752	9998
+1	2025-05-01	us-east	click	465.29	333315.65	24752	1772
+1	2025-05-01	us-east	click	306.76	333315.65	24752	10004
+1	2025-05-01	us-east	purchase	464.58	333315.65	24752	1806
+1	2025-05-01	us-east	add_to_cart	306.36	333315.65	24752	10026
+1	2025-05-01	us-east	add_to_cart	463.84	333315.65	24752	1851
+1	2025-05-01	us-east	add_to_cart	305.80	333315.65	24752	10052
+1	2025-05-01	us-east	page_view	462.87	333315.65	24752	1899
+1	2025-05-01	us-east	click	305.68	333315.65	24752	10061
+1	2025-05-01	us-east	add_to_cart	461.96	333315.65	24752	1942
+1	2025-05-01	us-east	click	305.25	333315.65	24752	10086
+1	2025-05-01	us-east	click	461.19	333315.65	24752	1972
+1	2025-05-01	us-east	add_to_cart	304.63	333315.65	24752	10119
+1	2025-05-01	us-east	page_view	460.14	333315.65	24752	2041
+1	2025-05-01	us-east	purchase	303.37	333315.65	24752	10179
+1	2025-05-01	us-east	purchase	460.04	333315.65	24752	2045
+1	2025-05-01	us-east	purchase	302.95	333315.65	24752	10198
+1	2025-05-01	us-east	click	459.06	333315.65	24752	2105
+1	2025-05-01	us-east	click	301.71	333315.65	24752	10262
+1	2025-05-01	us-east	add_to_cart	458.62	333315.65	24752	2130
+1	2025-05-01	us-east	add_to_cart	300.20	333315.65	24752	10346
+1	2025-05-01	us-east	add_to_cart	457.51	333315.65	24752	2184
+1	2025-05-01	us-east	purchase	299.65	333315.65	24752	10370
+1	2025-05-01	us-east	add_to_cart	457.12	333315.65	24752	2203
+1	2025-05-01	us-east	page_view	299.40	333315.65	24752	10383
+1	2025-05-01	us-east	purchase	456.29	333315.65	24752	2239
+1	2025-05-01	us-east	page_view	299.12	333315.65	24752	10401
+1	2025-05-01	us-east	page_view	455.47	333315.65	24752	2279
+1	2025-05-01	us-east	page_view	298.98	333315.65	24752	10404
+1	2025-05-01	us-east	click	452.94	333315.65	24752	2410
+1	2025-05-01	us-east	page_view	298.77	333315.65	24752	10414
+1	2025-05-01	us-east	add_to_cart	452.17	333315.65	24752	2453
+1	2025-05-01	us-east	add_to_cart	298.46	333315.65	24752	10433
+1	2025-05-01	us-east	purchase	451.75	333315.65	24752	2472
+1	2025-05-01	us-east	page_view	298.33	333315.65	24752	10438
+1	2025-05-01	us-east	add_to_cart	450.54	333315.65	24752	2524
+1	2025-05-01	us-east	page_view	297.63	333315.65	24752	10475
+1	2025-05-01	us-east	click	450.21	333315.65	24752	2544
+1	2025-05-01	us-east	page_view	296.05	333315.65	24752	10551
+1	2025-05-01	us-east	add_to_cart	449.95	333315.65	24752	2557
+1	2025-05-01	us-east	purchase	295.66	333315.65	24752	10575
+1	2025-05-01	us-east	add_to_cart	449.91	333315.65	24752	2559
+1	2025-05-01	us-east	purchase	295.63	333315.65	24752	10577
+1	2025-05-01	us-east	purchase	449.80	333315.65	24752	2565
+1	2025-05-01	us-east	click	295.57	333315.65	24752	10579
+1	2025-05-01	us-east	page_view	448.88	333315.65	24752	2618
+1	2025-05-01	us-east	page_view	295.50	333315.65	24752	10586
+1	2025-05-01	us-east	purchase	447.85	333315.65	24752	2676
+1	2025-05-01	us-east	click	295.46	333315.65	24752	10588
+1	2025-05-01	us-east	purchase	447.33	333315.65	24752	2709
+1	2025-05-01	us-east	purchase	295.31	333315.65	24752	10596
+1	2025-05-01	us-east	add_to_cart	445.03	333315.65	24752	2823
+1	2025-05-01	us-east	purchase	295.18	333315.65	24752	10601
+1	2025-05-01	us-east	purchase	443.80	333315.65	24752	2893
+1	2025-05-01	us-east	add_to_cart	294.38	333315.65	24752	10641
+1	2025-05-01	us-east	add_to_cart	443.52	333315.65	24752	2902
+1	2025-05-01	us-east	purchase	294.35	333315.65	24752	10644
+1	2025-05-01	us-east	purchase	442.58	333315.65	24752	2945
+1	2025-05-01	us-east	add_to_cart	294.11	333315.65	24752	10656
+1	2025-05-01	us-east	add_to_cart	441.24	333315.65	24752	3009
+1	2025-05-01	us-east	page_view	293.54	333315.65	24752	10692
+1	2025-05-01	us-east	add_to_cart	440.73	333315.65	24752	3041
+1	2025-05-01	us-east	purchase	293.06	333315.65	24752	10722
+1	2025-05-01	us-east	purchase	439.63	333315.65	24752	3089
+1	2025-05-01	us-east	add_to_cart	292.32	333315.65	24752	10759
+1	2025-05-01	us-east	purchase	438.37	333315.65	24752	3159
+1	2025-05-01	us-east	add_to_cart	292.18	333315.65	24752	10766
+1	2025-05-01	us-east	page_view	437.95	333315.65	24752	3177
+1	2025-05-01	us-east	add_to_cart	292.05	333315.65	24752	10773
+1	2025-05-01	us-east	page_view	437.60	333315.65	24752	3193
+1	2025-05-01	us-east	page_view	291.78	333315.65	24752	10782
+1	2025-05-01	us-east	click	436.69	333315.65	24752	3240
+1	2025-05-01	us-east	page_view	291.77	333315.65	24752	10784
+1	2025-05-01	us-east	click	436.19	333315.65	24752	3266
+1	2025-05-01	us-east	add_to_cart	291.30	333315.65	24752	10801
+1	2025-05-01	us-east	page_view	436.06	333315.65	24752	3273
+1	2025-05-01	us-east	click	291.25	333315.65	24752	10802
+1	2025-05-01	us-east	click	435.81	333315.65	24752	3285
+1	2025-05-01	us-east	purchase	291.06	333315.65	24752	10811
+1	2025-05-01	us-east	purchase	434.86	333315.65	24752	3329
+1	2025-05-01	us-east	add_to_cart	290.01	333315.65	24752	10871
+1	2025-05-01	us-east	page_view	434.05	333315.65	24752	3367
+1	2025-05-01	us-east	add_to_cart	289.83	333315.65	24752	10881
+1	2025-05-01	us-east	click	433.38	333315.65	24752	3400
+1	2025-05-01	us-east	add_to_cart	289.41	333315.65	24752	10901
+1	2025-05-01	us-east	page_view	433.17	333315.65	24752	3415
+1	2025-05-01	us-east	click	289.26	333315.65	24752	10908
+1	2025-05-01	us-east	click	433.07	333315.65	24752	3422
+1	2025-05-01	us-east	page_view	287.23	333315.65	24752	11009
+1	2025-05-01	us-east	add_to_cart	432.66	333315.65	24752	3445
+1	2025-05-01	us-east	page_view	286.97	333315.65	24752	11026
+1	2025-05-01	us-east	purchase	431.10	333315.65	24752	3524
+1	2025-05-01	us-east	click	286.92	333315.65	24752	11029
+1	2025-05-01	us-east	add_to_cart	428.98	333315.65	24752	3622
+1	2025-05-01	us-east	purchase	286.80	333315.65	24752	11036
+1	2025-05-01	us-east	click	428.22	333315.65	24752	3673
+1	2025-05-01	us-east	page_view	286.58	333315.65	24752	11052
+1	2025-05-01	us-east	click	426.91	333315.65	24752	3745
+1	2025-05-01	us-east	click	286.23	333315.65	24752	11065
+1	2025-05-01	us-east	add_to_cart	425.98	333315.65	24752	3790
+1	2025-05-01	us-east	purchase	285.57	333315.65	24752	11105
+1	2025-05-01	us-east	click	422.76	333315.65	24752	3941
+1	2025-05-01	us-east	purchase	285.30	333315.65	24752	11116
+1	2025-05-01	us-east	page_view	421.44	333315.65	24752	4020
+1	2025-05-01	us-east	add_to_cart	285.04	333315.65	24752	11137
+1	2025-05-01	us-east	page_view	421.36	333315.65	24752	4025
+1	2025-05-01	us-east	purchase	283.70	333315.65	24752	11195
+1	2025-05-01	us-east	page_view	421.10	333315.65	24752	4043
+1	2025-05-01	us-east	add_to_cart	282.99	333315.65	24752	11228
+1	2025-05-01	us-east	click	420.07	333315.65	24752	4102
+1	2025-05-01	us-east	click	282.42	333315.65	24752	11260
+1	2025-05-01	us-east	click	419.24	333315.65	24752	4142
+1	2025-05-01	us-east	click	282.07	333315.65	24752	11274
+1	2025-05-01	us-east	click	418.72	333315.65	24752	4164
+1	2025-05-01	us-east	page_view	282.01	333315.65	24752	11276
+1	2025-05-01	us-east	click	418.58	333315.65	24752	4172
+1	2025-05-01	us-east	add_to_cart	281.27	333315.65	24752	11307
+1	2025-05-01	us-east	click	418.29	333315.65	24752	4193
+1	2025-05-01	us-east	page_view	279.96	333315.65	24752	11375
+1	2025-05-01	us-east	click	417.95	333315.65	24752	4212
+1	2025-05-01	us-east	click	279.18	333315.65	24752	11409
+1	2025-05-01	us-east	page_view	417.50	333315.65	24752	4231
+1	2025-05-01	us-east	add_to_cart	278.93	333315.65	24752	11420
+1	2025-05-01	us-east	add_to_cart	417.18	333315.65	24752	4254
+1	2025-05-01	us-east	page_view	278.29	333315.65	24752	11448
+Time taken: 8.392 seconds, Fetched 500 row(s)
+1	2025-05-01	us-east	add_to_cart	416.62	333315.65	24752	4291
+1	2025-05-01	us-east	add_to_cart	278.10	333315.65	24752	11458
+1	2025-05-01	us-east	page_view	416.45	333315.65	24752	4298
+1	2025-05-01	us-east	click	277.88	333315.65	24752	11463
+1	2025-05-01	us-east	add_to_cart	415.50	333315.65	24752	4346
+1	2025-05-01	us-east	click	277.84	333315.65	24752	11465
+1	2025-05-01	us-east	click	415.39	333315.65	24752	4350
+1	2025-05-01	us-east	click	277.57	333315.65	24752	11482
+1	2025-05-01	us-east	add_to_cart	413.31	333315.65	24752	4437
+1	2025-05-01	us-east	click	277.26	333315.65	24752	11501
+1	2025-05-01	us-east	add_to_cart	412.74	333315.65	24752	4467
+1	2025-05-01	us-east	click	275.46	333315.65	24752	11597
+1	2025-05-01	us-east	add_to_cart	412.11	333315.65	24752	4501
+1	2025-05-01	us-east	add_to_cart	275.12	333315.65	24752	11618
+1	2025-05-01	us-east	page_view	411.23	333315.65	24752	4549
+1	2025-05-01	us-east	add_to_cart	275.01	333315.65	24752	11626
+1	2025-05-01	us-east	page_view	499.75	333315.65	24752	10
+1	2025-05-01	us-east	purchase	274.95	333315.65	24752	11629
+1	2025-05-01	us-east	purchase	408.45	333315.65	24752	4703
+1	2025-05-01	us-east	page_view	274.86	333315.65	24752	11632
+1	2025-05-01	us-east	page_view	408.04	333315.65	24752	4725
+1	2025-05-01	us-east	page_view	274.63	333315.65	24752	11639
+1	2025-05-01	us-east	click	407.72	333315.65	24752	4745
+1	2025-05-01	us-east	click	274.37	333315.65	24752	11650
+1	2025-05-01	us-east	add_to_cart	406.76	333315.65	24752	4798
+1	2025-05-01	us-east	add_to_cart	274.35	333315.65	24752	11653
+1	2025-05-01	us-east	page_view	404.16	333315.65	24752	4918
+1	2025-05-01	us-east	click	274.02	333315.65	24752	11666
+1	2025-05-01	us-east	click	403.84	333315.65	24752	4933
+1	2025-05-01	us-east	purchase	274.00	333315.65	24752	11668
+1	2025-05-01	us-east	click	403.58	333315.65	24752	4955
+1	2025-05-01	us-east	purchase	273.92	333315.65	24752	11670
+1	2025-05-01	us-east	page_view	402.70	333315.65	24752	5002
+1	2025-05-01	us-east	add_to_cart	273.60	333315.65	24752	11687
+1	2025-05-01	us-east	page_view	401.78	333315.65	24752	5042
+1	2025-05-01	us-east	purchase	273.32	333315.65	24752	11699
+1	2025-05-01	us-east	click	401.68	333315.65	24752	5049
+1	2025-05-01	us-east	add_to_cart	273.14	333315.65	24752	11705
+1	2025-05-01	us-east	purchase	401.01	333315.65	24752	5083
+1	2025-05-01	us-east	purchase	272.42	333315.65	24752	11736
+1	2025-05-01	us-east	add_to_cart	399.97	333315.65	24752	5128
+1	2025-05-01	us-east	click	272.00	333315.65	24752	11752
+1	2025-05-01	us-east	purchase	399.16	333315.65	24752	5177
+1	2025-05-01	us-east	page_view	271.60	333315.65	24752	11770
+1	2025-05-01	us-east	add_to_cart	397.22	333315.65	24752	5272
+1	2025-05-01	us-east	click	271.34	333315.65	24752	11789
+1	2025-05-01	us-east	add_to_cart	396.74	333315.65	24752	5302
+1	2025-05-01	us-east	page_view	271.14	333315.65	24752	11803
+1	2025-05-01	us-east	purchase	395.61	333315.65	24752	5359
+1	2025-05-01	us-east	purchase	271.07	333315.65	24752	11807
+1	2025-05-01	us-east	click	394.15	333315.65	24752	5439
+1	2025-05-01	us-east	click	270.78	333315.65	24752	11822
+1	2025-05-01	us-east	page_view	392.90	333315.65	24752	5505
+1	2025-05-01	us-east	click	268.88	333315.65	24752	11916
+1	2025-05-01	us-east	add_to_cart	391.52	333315.65	24752	5563
+1	2025-05-01	us-east	add_to_cart	268.45	333315.65	24752	11946
+1	2025-05-01	us-east	click	391.01	333315.65	24752	5585
+1	2025-05-01	us-east	page_view	267.87	333315.65	24752	11983
+1	2025-05-01	us-east	page_view	390.70	333315.65	24752	5599
+1	2025-05-01	us-east	add_to_cart	267.79	333315.65	24752	11987
+1	2025-05-01	us-east	click	390.44	333315.65	24752	5613
+1	2025-05-01	us-east	click	267.33	333315.65	24752	12011
+1	2025-05-01	us-east	page_view	390.23	333315.65	24752	5626
+1	2025-05-01	us-east	click	266.43	333315.65	24752	12051
+1	2025-05-01	us-east	purchase	388.63	333315.65	24752	5711
+1	2025-05-01	us-east	page_view	265.88	333315.65	24752	12076
+1	2025-05-01	us-east	click	386.03	333315.65	24752	5833
+1	2025-05-01	us-east	page_view	264.92	333315.65	24752	12140
+1	2025-05-01	us-east	add_to_cart	385.48	333315.65	24752	5864
+1	2025-05-01	us-east	purchase	264.78	333315.65	24752	12144
+1	2025-05-01	us-east	add_to_cart	385.40	333315.65	24752	5869
+1	2025-05-01	us-east	click	264.60	333315.65	24752	12153
+1	2025-05-01	us-east	purchase	385.25	333315.65	24752	5883
+1	2025-05-01	us-east	purchase	264.57	333315.65	24752	12155
+1	2025-05-01	us-east	click	384.59	333315.65	24752	5914
+1	2025-05-01	us-east	add_to_cart	264.47	333315.65	24752	12162
+1	2025-05-01	us-east	click	384.18	333315.65	24752	5940
+1	2025-05-01	us-east	page_view	263.95	333315.65	24752	12188
+1	2025-05-01	us-east	click	383.74	333315.65	24752	5978
+1	2025-05-01	us-east	page_view	263.24	333315.65	24752	12226
+1	2025-05-01	us-east	click	383.19	333315.65	24752	6000
+1	2025-05-01	us-east	click	263.00	333315.65	24752	12239
+1	2025-05-01	us-east	add_to_cart	382.16	333315.65	24752	6050
+1	2025-05-01	us-east	click	262.85	333315.65	24752	12249
+1	2025-05-01	us-east	purchase	380.78	333315.65	24752	6121
+1	2025-05-01	us-east	click	262.61	333315.65	24752	12256
+1	2025-05-01	us-east	click	380.49	333315.65	24752	6141
+1	2025-05-01	us-east	page_view	261.62	333315.65	24752	12293
+1	2025-05-01	us-east	page_view	379.36	333315.65	24752	6202
+1	2025-05-01	us-east	purchase	261.53	333315.65	24752	12297
+1	2025-05-01	us-east	page_view	379.20	333315.65	24752	6210
+1	2025-05-01	us-east	page_view	261.51	333315.65	24752	12299
+1	2025-05-01	us-east	page_view	378.95	333315.65	24752	6221
+1	2025-05-01	us-east	add_to_cart	261.32	333315.65	24752	12308
+1	2025-05-01	us-east	add_to_cart	377.44	333315.65	24752	6298
+1	2025-05-01	us-east	add_to_cart	261.01	333315.65	24752	12324
+1	2025-05-01	us-east	add_to_cart	376.72	333315.65	24752	6337
+1	2025-05-01	us-east	add_to_cart	260.95	333315.65	24752	12329
+1	2025-05-01	us-east	purchase	376.00	333315.65	24752	6379
+1	2025-05-01	us-east	purchase	260.94	333315.65	24752	12330
+1	2025-05-01	us-east	purchase	375.43	333315.65	24752	6403
+1	2025-05-01	us-east	click	260.91	333315.65	24752	12331
+1	2025-05-01	us-east	click	375.18	333315.65	24752	6419
+1	2025-05-01	us-east	purchase	260.39	333315.65	24752	12357
+1	2025-05-01	us-east	purchase	374.71	333315.65	24752	6445
+1	2025-05-01	us-east	add_to_cart	260.15	333315.65	24752	12375
+1	2025-05-01	us-east	add_to_cart	373.52	333315.65	24752	6497
+1	2025-05-01	us-east	purchase	259.95	333315.65	24752	12391
+1	2025-05-01	us-east	add_to_cart	372.69	333315.65	24752	6538
+1	2025-05-01	us-east	purchase	259.89	333315.65	24752	12394
+1	2025-05-01	us-east	add_to_cart	371.94	333315.65	24752	6584
+1	2025-05-01	us-east	add_to_cart	259.55	333315.65	24752	12414
+1	2025-05-01	us-east	click	371.54	333315.65	24752	6610
+1	2025-05-01	us-east	page_view	259.24	333315.65	24752	12434
+1	2025-05-01	us-east	click	370.22	333315.65	24752	6688
+1	2025-05-01	us-east	purchase	258.86	333315.65	24752	12449
+1	2025-05-01	us-east	page_view	369.54	333315.65	24752	6724
+1	2025-05-01	us-east	click	258.22	333315.65	24752	12483
+1	2025-05-01	us-east	page_view	368.92	333315.65	24752	6751
+1	2025-05-01	us-east	click	257.91	333315.65	24752	12505
+1	2025-05-01	us-east	page_view	367.95	333315.65	24752	6796
+1	2025-05-01	us-east	purchase	257.87	333315.65	24752	12507
+1	2025-05-01	us-east	page_view	367.32	333315.65	24752	6832
+1	2025-05-01	us-east	page_view	257.79	333315.65	24752	12511
+1	2025-05-01	us-east	add_to_cart	366.07	333315.65	24752	6886
+1	2025-05-01	us-east	purchase	257.24	333315.65	24752	12538
+1	2025-05-01	us-east	purchase	365.37	333315.65	24752	6919
+1	2025-05-01	us-east	add_to_cart	256.96	333315.65	24752	12553
+1	2025-05-01	us-east	add_to_cart	364.51	333315.65	24752	6964
+1	2025-05-01	us-east	page_view	256.89	333315.65	24752	12560
+1	2025-05-01	us-east	page_view	363.38	333315.65	24752	7039
+1	2025-05-01	us-east	add_to_cart	256.84	333315.65	24752	12564
+1	2025-05-01	us-east	click	362.97	333315.65	24752	7063
+1	2025-05-01	us-east	purchase	256.02	333315.65	24752	12602
+1	2025-05-01	us-east	add_to_cart	362.37	333315.65	24752	7102
+1	2025-05-01	us-east	page_view	255.93	333315.65	24752	12608
+1	2025-05-01	us-east	click	362.12	333315.65	24752	7115
+1	2025-05-01	us-east	click	255.82	333315.65	24752	12612
+1	2025-05-01	us-east	purchase	361.08	333315.65	24752	7166
+1	2025-05-01	us-east	click	255.66	333315.65	24752	12619
+1	2025-05-01	us-east	click	360.02	333315.65	24752	7230
+1	2025-05-01	us-east	purchase	255.20	333315.65	24752	12644
+1	2025-05-01	us-east	purchase	358.96	333315.65	24752	7289
+1	2025-05-01	us-east	page_view	255.20	333315.65	24752	12644
+1	2025-05-01	us-east	add_to_cart	358.10	333315.65	24752	7341
+1	2025-05-01	us-east	click	255.02	333315.65	24752	12659
+1	2025-05-01	us-east	click	356.87	333315.65	24752	7413
+1	2025-05-01	us-east	page_view	254.93	333315.65	24752	12664
+1	2025-05-01	us-east	click	355.86	333315.65	24752	7478
+1	2025-05-01	us-east	purchase	254.31	333315.65	24752	12688
+1	2025-05-01	us-east	add_to_cart	355.33	333315.65	24752	7499
+1	2025-05-01	us-east	page_view	254.18	333315.65	24752	12696
+1	2025-05-01	us-east	click	354.56	333315.65	24752	7546
+1	2025-05-01	us-east	purchase	252.63	333315.65	24752	12767
+1	2025-05-01	us-east	add_to_cart	353.75	333315.65	24752	7589
+1	2025-05-01	us-east	purchase	252.45	333315.65	24752	12778
+1	2025-05-01	us-east	click	353.29	333315.65	24752	7606
+1	2025-05-01	us-east	purchase	252.30	333315.65	24752	12784
+1	2025-05-01	us-east	click	352.34	333315.65	24752	7650
+1	2025-05-01	us-east	add_to_cart	251.49	333315.65	24752	12822
+1	2025-05-01	us-east	page_view	352.22	333315.65	24752	7656
+1	2025-05-01	us-east	add_to_cart	251.24	333315.65	24752	12837
+1	2025-05-01	us-east	purchase	351.31	333315.65	24752	7702
+1	2025-05-01	us-east	page_view	250.89	333315.65	24752	12857
+1	2025-05-01	us-east	purchase	350.83	333315.65	24752	7731
+1	2025-05-01	us-east	page_view	250.42	333315.65	24752	12875
+1	2025-05-01	us-east	click	349.46	333315.65	24752	7800
+1	2025-05-01	us-east	click	250.40	333315.65	24752	12876
+1	2025-05-01	us-east	click	348.23	333315.65	24752	7868
+1	2025-05-01	us-east	page_view	250.05	333315.65	24752	12890
+1	2025-05-01	us-east	page_view	347.45	333315.65	24752	7911
+1	2025-05-01	us-east	click	249.40	333315.65	24752	12923
+1	2025-05-01	us-east	purchase	346.98	333315.65	24752	7940
+1	2025-05-01	us-east	click	248.24	333315.65	24752	12984
+1	2025-05-01	us-east	purchase	345.84	333315.65	24752	7988
+1	2025-05-01	us-east	page_view	248.04	333315.65	24752	12996
+1	2025-05-01	us-east	page_view	345.38	333315.65	24752	8008
+1	2025-05-01	us-east	purchase	247.84	333315.65	24752	13004
+1	2025-05-01	us-east	page_view	344.49	333315.65	24752	8052
+1	2025-05-01	us-east	add_to_cart	246.68	333315.65	24752	13046
+1	2025-05-01	us-east	click	344.12	333315.65	24752	8073
+1	2025-05-01	us-east	add_to_cart	246.57	333315.65	24752	13056
+1	2025-05-01	us-east	purchase	343.76	333315.65	24752	8091
+1	2025-05-01	us-east	purchase	245.53	333315.65	24752	13099
+1	2025-05-01	us-east	click	342.90	333315.65	24752	8136
+1	2025-05-01	us-east	add_to_cart	244.56	333315.65	24752	13146
+1	2025-05-01	us-east	add_to_cart	342.16	333315.65	24752	8160
+1	2025-05-01	us-east	page_view	243.56	333315.65	24752	13202
+1	2025-05-01	us-east	click	341.98	333315.65	24752	8172
+1	2025-05-01	us-east	purchase	243.43	333315.65	24752	13209
+1	2025-05-01	us-east	click	341.49	333315.65	24752	8204
+1	2025-05-01	us-east	purchase	243.35	333315.65	24752	13213
+1	2025-05-01	us-east	add_to_cart	340.57	333315.65	24752	8252
+1	2025-05-01	us-east	page_view	243.12	333315.65	24752	13227
+1	2025-05-01	us-east	purchase	339.72	333315.65	24752	8304
+1	2025-05-01	us-east	add_to_cart	241.66	333315.65	24752	13302
+1	2025-05-01	us-east	click	339.24	333315.65	24752	8333
+1	2025-05-01	us-east	page_view	241.64	333315.65	24752	13303
+1	2025-05-01	us-east	page_view	338.49	333315.65	24752	8371
+1	2025-05-01	us-east	add_to_cart	241.33	333315.65	24752	13324
+1	2025-05-01	us-east	page_view	338.23	333315.65	24752	8383
+1	2025-05-01	us-east	click	241.12	333315.65	24752	13333
+1	2025-05-01	us-east	add_to_cart	337.96	333315.65	24752	8405
+1	2025-05-01	us-east	click	241.02	333315.65	24752	13338
+1	2025-05-01	us-east	purchase	337.12	333315.65	24752	8453
+1	2025-05-01	us-east	purchase	240.56	333315.65	24752	13374
+1	2025-05-01	us-east	page_view	336.66	333315.65	24752	8472
+1	2025-05-01	us-east	page_view	240.50	333315.65	24752	13377
+1	2025-05-01	us-east	page_view	336.36	333315.65	24752	8487
+1	2025-05-01	us-east	purchase	239.88	333315.65	24752	13408
+1	2025-05-01	us-east	click	335.69	333315.65	24752	8519
+1	2025-05-01	us-east	click	239.77	333315.65	24752	13410
+1	2025-05-01	us-east	page_view	335.51	333315.65	24752	8525
+1	2025-05-01	us-east	purchase	238.76	333315.65	24752	13448
+1	2025-05-01	us-east	click	334.90	333315.65	24752	8549
+1	2025-05-01	us-east	click	238.72	333315.65	24752	13451
+1	2025-05-01	us-east	click	334.01	333315.65	24752	8600
+1	2025-05-01	us-east	click	238.61	333315.65	24752	13458
+1	2025-05-01	us-east	page_view	333.17	333315.65	24752	8639
+1	2025-05-01	us-east	purchase	238.37	333315.65	24752	13472
+1	2025-05-01	us-east	click	332.72	333315.65	24752	8669
+1	2025-05-01	us-east	page_view	237.76	333315.65	24752	13493
+1	2025-05-01	us-east	page_view	332.30	333315.65	24752	8694
+1	2025-05-01	us-east	page_view	237.45	333315.65	24752	13511
+1	2025-05-01	us-east	page_view	330.90	333315.65	24752	8752
+1	2025-05-01	us-east	page_view	236.56	333315.65	24752	13554
+1	2025-05-01	us-east	page_view	330.38	333315.65	24752	8779
+1	2025-05-01	us-east	click	235.90	333315.65	24752	13594
+1	2025-05-01	us-east	add_to_cart	329.66	333315.65	24752	8811
+1	2025-05-01	us-east	click	235.83	333315.65	24752	13601
+1	2025-05-01	us-east	add_to_cart	328.76	333315.65	24752	8854
+1	2025-05-01	us-east	click	235.64	333315.65	24752	13611
+1	2025-05-01	us-east	click	327.87	333315.65	24752	8900
+1	2025-05-01	us-east	page_view	234.62	333315.65	24752	13671
+1	2025-05-01	us-east	purchase	327.01	333315.65	24752	8938
+1	2025-05-01	us-east	page_view	234.05	333315.65	24752	13697
+1	2025-05-01	us-east	purchase	326.49	333315.65	24752	8972
+1	2025-05-01	us-east	purchase	234.04	333315.65	24752	13698
+1	2025-05-01	us-east	purchase	325.93	333315.65	24752	9004
+1	2025-05-01	us-east	add_to_cart	233.26	333315.65	24752	13734
+1	2025-05-01	us-east	add_to_cart	324.77	333315.65	24752	9062
+1	2025-05-01	us-east	purchase	233.24	333315.65	24752	13737
+1	2025-05-01	us-east	click	324.30	333315.65	24752	9087
+1	2025-05-01	us-east	click	233.08	333315.65	24752	13748
+1	2025-05-01	us-east	page_view	323.41	333315.65	24752	9122
+1	2025-05-01	us-east	click	232.81	333315.65	24752	13763
+1	2025-05-01	us-east	click	322.97	333315.65	24752	9144
+1	2025-05-01	us-east	purchase	232.56	333315.65	24752	13787
+1	2025-05-01	us-east	add_to_cart	322.61	333315.65	24752	9163
+1	2025-05-01	us-east	purchase	232.55	333315.65	24752	13789
+1	2025-05-01	us-east	page_view	322.18	333315.65	24752	9192
+1	2025-05-01	us-east	purchase	232.44	333315.65	24752	13795
+1	2025-05-01	us-east	page_view	229.01	333315.65	24752	13987
+1	2025-05-01	us-east	add_to_cart	141.95	333315.65	24752	18677
+1	2025-05-01	us-east	add_to_cart	227.57	333315.65	24752	14053
+1	2025-05-01	us-east	add_to_cart	499.38	333315.65	24752	29
+1	2025-05-01	us-east	page_view	227.49	333315.65	24752	14057
+1	2025-05-01	us-east	page_view	498.37	333315.65	24752	75
+1	2025-05-01	us-east	click	227.46	333315.65	24752	14059
+1	2025-05-01	us-east	add_to_cart	497.67	333315.65	24752	113
+1	2025-05-01	us-east	page_view	227.25	333315.65	24752	14070
+1	2025-05-01	us-east	page_view	497.19	333315.65	24752	140
+1	2025-05-01	us-east	click	227.23	333315.65	24752	14071
+1	2025-05-01	us-east	page_view	496.16	333315.65	24752	182
+1	2025-05-01	us-east	add_to_cart	225.93	333315.65	24752	14132
+1	2025-05-01	us-east	page_view	495.07	333315.65	24752	236
+1	2025-05-01	us-east	page_view	225.79	333315.65	24752	14146
+1	2025-05-01	us-east	page_view	493.63	333315.65	24752	312
+1	2025-05-01	us-east	page_view	225.66	333315.65	24752	14153
+1	2025-05-01	us-east	page_view	492.54	333315.65	24752	367
+1	2025-05-01	us-east	purchase	225.33	333315.65	24752	14170
+1	2025-05-01	us-east	purchase	490.04	333315.65	24752	487
+1	2025-05-01	us-east	purchase	224.55	333315.65	24752	14216
+1	2025-05-01	us-east	click	485.70	333315.65	24752	739
+1	2025-05-01	us-east	purchase	224.02	333315.65	24752	14243
+1	2025-05-01	us-east	add_to_cart	484.83	333315.65	24752	793
+1	2025-05-01	us-east	page_view	223.80	333315.65	24752	14257
+1	2025-05-01	us-east	add_to_cart	482.97	333315.65	24752	893
+1	2025-05-01	us-east	purchase	223.09	333315.65	24752	14291
+1	2025-05-01	us-east	page_view	482.05	333315.65	24752	931
+1	2025-05-01	us-east	page_view	222.63	333315.65	24752	14313
+1	2025-05-01	us-east	page_view	479.85	333315.65	24752	1030
+1	2025-05-01	us-east	click	222.50	333315.65	24752	14320
+== Physical Plan ==
+* HashAggregate (10)
++- Exchange (9)
+   +- * HashAggregate (8)
+      +- * HashAggregate (7)
+         +- Exchange (6)
+            +- * HashAggregate (5)
+               +- * Project (4)
+                  +- * Filter (3)
+                     +- * ColumnarToRow (2)
+                        +- BatchScan demo.bronze.events_raw (1)
+
+
+(1) BatchScan demo.bronze.events_raw
+Output [3]: [user_id#1379, amount#1383, dt#1385]
+demo.bronze.events_raw (branch=null) [filters=dt IS NOT NULL, dt >= '2025-01-01', dt < '2025-04-01', groupedBy=]
+
+(2) ColumnarToRow [codegen id : 1]
+Input [3]: [user_id#1379, amount#1383, dt#1385]
+
+(3) Filter [codegen id : 1]
+Input [3]: [user_id#1379, amount#1383, dt#1385]
+Condition : ((isnotnull(dt#1385) AND (dt#1385 >= 2025-01-01)) AND (dt#1385 < 2025-04-01))
+
+(4) Project [codegen id : 1]
+Output [2]: [user_id#1379, amount#1383]
+Input [3]: [user_id#1379, amount#1383, dt#1385]
+
+(5) HashAggregate [codegen id : 1]
+Input [2]: [user_id#1379, amount#1383]
+Keys [1]: [user_id#1379]
+Functions [2]: [partial_count(1), partial_sum(amount#1383)]
+Aggregate Attributes [2]: [count(1)#1386L, sum(amount#1383)#1387]
+Results [4]: [user_id#1379, count#1398L, sum#1401, isEmpty#1402]
+
+(6) Exchange
+Input [4]: [user_id#1379, count#1398L, sum#1401, isEmpty#1402]
+Arguments: hashpartitioning(user_id#1379, 200), ENSURE_REQUIREMENTS, [plan_id=1500]
+
+(7) HashAggregate [codegen id : 2]
+Input [4]: [user_id#1379, count#1398L, sum#1401, isEmpty#1402]
+Keys [1]: [user_id#1379]
+Functions [2]: [merge_count(1), merge_sum(amount#1383)]
+Aggregate Attributes [2]: [count(1)#1386L, sum(amount#1383)#1387]
+Results [4]: [user_id#1379, count#1398L, sum#1401, isEmpty#1402]
+
+(8) HashAggregate [codegen id : 2]
+Input [4]: [user_id#1379, count#1398L, sum#1401, isEmpty#1402]
+Keys: []
+Functions [3]: [merge_count(1), merge_sum(amount#1383), partial_count(distinct user_id#1379)]
+Aggregate Attributes [3]: [count(1)#1386L, sum(amount#1383)#1387, count(user_id#1379)#1388L]
+Results [4]: [count#1398L, sum#1401, isEmpty#1402, count#1405L]
+
+(9) Exchange
+Input [4]: [count#1398L, sum#1401, isEmpty#1402, count#1405L]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=1505]
+
+(10) HashAggregate [codegen id : 3]
+Input [4]: [count#1398L, sum#1401, isEmpty#1402, count#1405L]
+Keys: []
+Functions [3]: [count(1), sum(amount#1383), count(distinct user_id#1379)]
+Aggregate Attributes [3]: [count(1)#1386L, sum(amount#1383)#1387, count(user_id#1379)#1388L]
+Results [3]: [count(1)#1386L AS total_events#1370L, sum(amount#1383)#1387 AS total_revenue#1371, count(user_id#1379)#1388L AS unique_users#1372L]
+
+
+Time taken: 0.06 seconds, Fetched 1 row(s)
+123299	30858235.82	621
+Time taken: 8.274 seconds, Fetched 1 row(s)
+Time taken: 0.013 seconds, Fetched 1 row(s)
+spark.sql.adaptive.enabled	true
+spark.sql.adaptive.coalescePartitions.enabled	true
+Time taken: 0.012 seconds, Fetched 1 row(s)
+26/05/06 14:23:00 WARN SQLConf: The SQL config 'spark.sql.adaptive.coalescePartitions.minPartitionNum' has been deprecated in Spark v3.2 and may be removed in the future. Use 'spark.sql.adaptive.coalescePartitions.minPartitionSize' instead.
+spark.sql.adaptive.coalescePartitions.minPartitionNum	4
+Time taken: 0.011 seconds, Fetched 1 row(s)
+spark.sql.adaptive.join.enabled	true
+Time taken: 0.011 seconds, Fetched 1 row(s)
+Time taken: 0.022 seconds, Fetched 1 row(s)
+spark.sql.adaptive.skewJoin.enabled	true
+Time taken: 0.009 seconds, Fetched 1 row(s)
+spark.sql.adaptive.skewJoin.skewedPartitionFactor	5.0
+Time taken: 0.008 seconds, Fetched 1 row(s)
+spark.sql.adaptive.advisoryPartitionSizeInBytes	64MB
+spark.sql.adaptive.localShuffleReader.enabled	true
+Time taken: 0.008 seconds, Fetched 1 row(s)
+Time taken: 0.654 seconds, Fetched 1 row(s)
+== Physical Plan ==
+AdaptiveSparkPlan (8)
++- Sort (7)
+   +- Exchange (6)
+      +- HashAggregate (5)
+         +- Exchange (4)
+            +- HashAggregate (3)
+               +- Filter (2)
+                  +- BatchScan demo.bronze.events_raw (1)
+
+
+(1) BatchScan demo.bronze.events_raw
+Output [3]: [amount#1557, region#1558, dt#1559]
+demo.bronze.events_raw (branch=null) [filters=dt IS NOT NULL, dt >= '2025-04-01', dt < '2025-07-01', groupedBy=]
+
+(2) Filter
+Input [3]: [amount#1557, region#1558, dt#1559]
+Condition : ((isnotnull(dt#1559) AND (dt#1559 >= 2025-04-01)) AND (dt#1559 < 2025-07-01))
+
+(3) HashAggregate
+Input [3]: [amount#1557, region#1558, dt#1559]
+Keys [2]: [dt#1559, region#1558]
+Functions [3]: [partial_count(1), partial_sum(amount#1557), partial_avg(UnscaledValue(amount#1557))]
+Aggregate Attributes [5]: [count#1571L, sum#1572, isEmpty#1573, sum#1574, count#1575L]
+Results [7]: [dt#1559, region#1558, count#1576L, sum#1577, isEmpty#1578, sum#1579, count#1580L]
+
+(4) Exchange
+Input [7]: [dt#1559, region#1558, count#1576L, sum#1577, isEmpty#1578, sum#1579, count#1580L]
+Arguments: hashpartitioning(dt#1559, region#1558, 200), ENSURE_REQUIREMENTS, [plan_id=1671]
+
+(5) HashAggregate
+Input [7]: [dt#1559, region#1558, count#1576L, sum#1577, isEmpty#1578, sum#1579, count#1580L]
+Keys [2]: [dt#1559, region#1558]
+Functions [3]: [count(1), sum(amount#1557), avg(UnscaledValue(amount#1557))]
+Aggregate Attributes [3]: [count(1)#1560L, sum(amount#1557)#1561, avg(UnscaledValue(amount#1557))#1562]
+Results [5]: [dt#1559, region#1558, count(1)#1560L AS event_count#1544L, sum(amount#1557)#1561 AS total_amount#1545, cast((avg(UnscaledValue(amount#1557))#1562 / 100.0) as decimal(14,6)) AS avg_amount#1546]
+
+(6) Exchange
+Input [5]: [dt#1559, region#1558, event_count#1544L, total_amount#1545, avg_amount#1546]
+Arguments: rangepartitioning(dt#1559 ASC NULLS FIRST, total_amount#1545 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=1674]
+
+(7) Sort
+Input [5]: [dt#1559, region#1558, event_count#1544L, total_amount#1545, avg_amount#1546]
+Arguments: [dt#1559 ASC NULLS FIRST, total_amount#1545 DESC NULLS LAST], true, 0
+
+(8) AdaptiveSparkPlan
+Output [5]: [dt#1559, region#1558, event_count#1544L, total_amount#1545, avg_amount#1546]
+Arguments: isFinalPlan=false
+
+
+2025-04-01	us-east	1370	343895.05	251.018285
+2025-04-02	us-west	1370	343069.22	250.415489
+2025-04-03	eu-west	1370	338237.35	246.888577
+2025-04-04	eu-east	1370	340100.41	248.248474
+2025-04-05	ap-south	1370	351010.63	256.212139
+2025-04-06	us-east	1370	343079.23	250.422796
+2025-04-07	us-west	1370	342657.58	250.115022
+2025-04-08	eu-west	1370	345893.10	252.476715
+2025-04-09	eu-east	1370	350739.90	256.014526
+2025-04-10	ap-south	1370	335998.74	245.254555
+2025-04-11	us-east	1370	345023.21	251.841759
+2025-04-12	us-west	1370	351297.07	256.421219
+2025-04-13	eu-west	1370	340741.59	248.716489
+2025-04-14	eu-east	1370	338686.20	247.216204
+2025-04-15	ap-south	1370	348385.40	254.295912
+2025-04-16	us-east	1370	326947.60	238.647883
+2025-04-17	us-west	1370	346050.34	252.591489
+2025-04-18	eu-west	1370	349789.63	255.320898
+2025-04-19	eu-east	1370	343838.62	250.977095
+2025-04-20	ap-south	1370	345656.96	252.304350
+2025-04-21	us-east	1370	346177.23	252.684109
+2025-04-22	us-west	1370	339204.90	247.594818
+2025-04-23	eu-west	1370	341679.61	249.401175
+2025-04-24	eu-east	1370	345210.14	251.978204
+2025-04-25	ap-south	1370	336557.77	245.662606
+2025-04-26	us-east	1370	343668.50	250.852920
+2025-04-27	us-west	1370	347985.81	254.004241
+2025-04-28	eu-west	1370	337731.55	246.519380
+2025-04-29	eu-east	1370	344014.77	251.105672
+2025-04-30	ap-south	1370	343495.35	250.726533
+2025-05-01	us-east	1370	334136.73	243.895423
+2025-05-02	us-west	1370	339730.23	247.978270
+2025-05-03	eu-west	1370	350716.48	255.997431
+2025-05-04	eu-east	1370	340333.00	248.418248
+2025-05-05	ap-south	1370	341730.66	249.438438
+2025-05-06	us-east	1370	342865.89	250.267073
+2025-05-07	us-west	1370	341271.64	249.103387
+2025-05-08	eu-west	1370	352316.60	257.165401
+2025-05-09	eu-east	1370	349884.89	255.390431
+2025-05-10	ap-south	1370	346253.38	252.739693
+2025-05-11	us-east	1370	344868.74	251.729007
+2025-05-12	us-west	1370	351068.04	256.254044
+2025-05-13	eu-west	1370	344469.90	251.437883
+2025-05-14	eu-east	1370	347656.80	253.764088
+2025-05-15	ap-south	1370	340347.70	248.428978
+2025-05-16	us-east	1370	335182.89	244.659044
+2025-05-17	us-west	1370	343797.60	250.947153
+2025-05-18	eu-west	1370	340474.60	248.521606
+2025-05-19	eu-east	1370	352115.03	257.018270
+2025-05-20	ap-south	1370	349357.54	255.005504
+2025-05-21	us-east	1370	336265.39	245.449190
+2025-05-22	us-west	1370	330579.65	241.299015
+2025-05-23	eu-west	1370	338102.58	246.790204
+2025-05-24	eu-east	1370	340644.99	248.645978
+2025-05-25	ap-south	1370	346839.47	253.167496
+2025-05-26	us-east	1370	336668.37	245.743336
+2025-05-27	us-west	1370	341677.25	249.399453
+2025-05-28	eu-west	1370	338705.06	247.229971
+2025-05-29	eu-east	1370	342453.05	249.965730
+2025-05-30	ap-south	1370	354265.98	258.588307
+2025-05-31	us-east	1370	342735.33	250.171774
+2025-06-01	us-west	1370	333163.22	243.184832
+2025-06-02	eu-west	1370	347945.34	253.974701
+Time taken: 0.825 seconds, Fetched 91 row(s)
+2025-06-03	eu-east	1370	340028.81	248.196212
+2025-06-04	ap-south	1370	337582.51	246.410591
+2025-06-05	us-east	1370	344421.08	251.402248
+2025-06-06	us-west	1370	342150.38	249.744803
+2025-06-07	eu-west	1370	343827.96	250.969314
+2025-06-08	eu-east	1370	348066.08	254.062832
+2025-06-09	ap-south	1370	333737.18	243.603781
+2025-06-10	us-east	1370	345963.12	252.527825
+2025-06-11	us-west	1370	339421.44	247.752876
+2025-06-12	eu-west	1370	352917.33	257.603891
+2025-06-13	eu-east	1370	343020.40	250.379854
+2025-06-14	ap-south	1370	347857.06	253.910263
+2025-06-15	us-east	1370	344325.55	251.332518
+2025-06-16	us-west	1370	349644.45	255.214927
+2025-06-17	eu-west	1370	337257.21	246.173146
+2025-06-18	eu-east	1370	342365.69	249.901964
+2025-06-19	ap-south	1370	340422.52	248.483591
+2025-06-20	us-east	1370	337817.92	246.582423
+2025-06-21	us-west	1370	346186.04	252.690540
+2025-06-22	eu-west	1370	348631.41	254.475482
+2025-06-23	eu-east	1370	338070.21	246.766577
+2025-06-24	ap-south	1370	338079.36	246.773255
+2025-06-25	us-east	1370	342160.94	249.752511
+2025-06-26	us-west	1370	337778.13	246.553380
+2025-06-27	eu-west	1370	343715.27	250.887058
+2025-06-28	eu-east	1370	341234.34	249.076161
+2025-06-29	ap-south	1370	343041.48	250.395241
+2025-06-30	us-east	1370	334515.26	244.171723
+Time taken: 0.091 seconds, Fetched 1 row(s)
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- TakeOrderedAndProject (11)
+   +- HashAggregate (10)
+      +- Exchange (9)
+         +- HashAggregate (8)
+            +- Project (7)
+               +- BroadcastHashJoin Inner BuildRight (6)
+                  :- Filter (2)
+                  :  +- BatchScan demo.bronze.events_raw (1)
+                  +- BroadcastExchange (5)
+                     +- Filter (4)
+                        +- BatchScan demo.bronze.users_raw (3)
+
+
+(1) BatchScan demo.bronze.events_raw
+Output [3]: [user_id#1642, amount#1646, dt#1648]
+demo.bronze.events_raw (branch=null) [filters=dt IS NOT NULL, dt >= '2025-03-01', dt < '2025-06-01', user_id IS NOT NULL, groupedBy=]
+
+(2) Filter
+Input [3]: [user_id#1642, amount#1646, dt#1648]
+Condition : (((isnotnull(dt#1648) AND (dt#1648 >= 2025-03-01)) AND (dt#1648 < 2025-06-01)) AND isnotnull(user_id#1642))
+
+(3) BatchScan demo.bronze.users_raw
+Output [3]: [user_id#1649, region#1652, tier#1654]
+demo.bronze.users_raw (branch=null) [filters=user_id IS NOT NULL, groupedBy=]
+
+(4) Filter
+Input [3]: [user_id#1649, region#1652, tier#1654]
+Condition : isnotnull(user_id#1649)
+
+(5) BroadcastExchange
+Input [3]: [user_id#1649, region#1652, tier#1654]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=1815]
+
+(6) BroadcastHashJoin
+Left keys [1]: [user_id#1642]
+Right keys [1]: [user_id#1649]
+Join type: Inner
+Join condition: None
+
+(7) Project
+Output [5]: [user_id#1642, amount#1646, dt#1648, region#1652, tier#1654]
+Input [6]: [user_id#1642, amount#1646, dt#1648, user_id#1649, region#1652, tier#1654]
+
+(8) HashAggregate
+Input [5]: [user_id#1642, amount#1646, dt#1648, region#1652, tier#1654]
+Keys [4]: [user_id#1642, region#1652, tier#1654, dt#1648]
+Functions [2]: [partial_count(1), partial_sum(amount#1646)]
+Aggregate Attributes [3]: [count#1674L, sum#1675, isEmpty#1676]
+Results [7]: [user_id#1642, region#1652, tier#1654, dt#1648, count#1677L, sum#1678, isEmpty#1679]
+
+(9) Exchange
+Input [7]: [user_id#1642, region#1652, tier#1654, dt#1648, count#1677L, sum#1678, isEmpty#1679]
+Arguments: hashpartitioning(user_id#1642, region#1652, tier#1654, dt#1648, 200), ENSURE_REQUIREMENTS, [plan_id=1820]
+
+(10) HashAggregate
+Input [7]: [user_id#1642, region#1652, tier#1654, dt#1648, count#1677L, sum#1678, isEmpty#1679]
+Keys [4]: [user_id#1642, region#1652, tier#1654, dt#1648]
+Functions [2]: [count(1), sum(amount#1646)]
+Aggregate Attributes [2]: [count(1)#1656L, sum(amount#1646)#1657]
+Results [6]: [user_id#1642, region#1652, tier#1654, dt#1648, count(1)#1656L AS daily_events#1634L, sum(amount#1646)#1657 AS daily_revenue#1635]
+
+(11) TakeOrderedAndProject
+Input [6]: [user_id#1642, region#1652, tier#1654, dt#1648, daily_events#1634L, daily_revenue#1635]
+Arguments: 50, [daily_revenue#1635 DESC NULLS LAST], [user_id#1642, region#1652, tier#1654, dt#1648, daily_events#1634L, daily_revenue#1635]
+
+(12) AdaptiveSparkPlan
+Output [6]: [user_id#1642, region#1652, tier#1654, dt#1648, daily_events#1634L, daily_revenue#1635]
+Arguments: isFinalPlan=false
+
+
+1	us-east	premium	2025-03-12	1370	349340.17
+1	us-east	premium	2025-03-07	1370	347334.85
+1	us-east	premium	2025-04-21	1370	346177.23
+1	us-east	premium	2025-04-11	1370	345023.21
+1	us-east	premium	2025-05-11	1370	344868.74
+1	us-east	premium	2025-03-02	1370	344387.07
+1	us-east	premium	2025-03-17	1370	344334.01
+1	us-east	premium	2025-03-22	1370	344188.41
+1	us-east	premium	2025-03-27	1370	343995.92
+1	us-east	premium	2025-04-01	1370	343895.05
+1	us-east	premium	2025-04-26	1370	343668.50
+1	us-east	premium	2025-04-06	1370	343079.23
+1	us-east	premium	2025-05-06	1370	342865.89
+1	us-east	premium	2025-05-31	1370	342735.33
+1	us-east	premium	2025-05-26	1370	336668.37
+1	us-east	premium	2025-05-21	1370	336265.39
+1	us-east	premium	2025-05-16	1370	335182.89
+1	us-east	premium	2025-05-01	1370	334136.73
+1	us-east	premium	2025-04-16	1370	326947.60
+31	us-east	premium	2025-04-17	68	20705.96
+71	us-east	enterprise	2025-03-23	68	20377.97
+101	us-east	enterprise	2025-04-17	69	20221.74
+32	us-east	enterprise	2025-05-08	69	20098.94
+92	us-east	enterprise	2025-05-03	69	20015.51
+62	us-east	enterprise	2025-05-08	69	19841.78
+72	us-east	free	2025-03-24	68	19834.93
+11	us-east	enterprise	2025-03-23	69	19739.34
+51	us-east	free	2025-04-12	68	19602.61
+102	us-east	free	2025-04-13	69	19526.33
+101	us-east	enterprise	2025-03-08	69	19444.64
+61	us-east	premium	2025-03-13	68	19251.45
+51	us-east	free	2025-03-23	69	19228.58
+71	us-east	enterprise	2025-03-08	69	19210.31
+12	us-east	free	2025-03-14	69	19208.74
+42	us-east	free	2025-03-19	69	19208.32
+32	us-east	enterprise	2025-05-13	69	19173.93
+31	us-east	premium	2025-05-17	69	19116.34
+71	us-east	enterprise	2025-05-17	69	19115.31
+21	us-east	free	2025-04-27	69	19088.02
+81	us-east	free	2025-04-27	69	19084.04
+101	us-east	enterprise	2025-05-02	68	19071.89
+102	us-east	free	2025-04-03	69	19067.92
+92	us-east	enterprise	2025-03-04	69	19062.09
+41	us-east	enterprise	2025-04-02	68	19050.41
+32	us-east	enterprise	2025-04-18	68	19032.68
+51	us-east	free	2025-04-07	68	19013.54
+41	us-east	enterprise	2025-05-02	68	18944.09
+91	us-east	premium	2025-03-08	68	18936.69
+12	us-east	free	2025-05-18	69	18879.80
+82	us-east	premium	2025-05-23	69	18838.00
+Time taken: 1.078 seconds, Fetched 50 row(s)
+== Physical Plan ==
+AdaptiveSparkPlan (15)
++- TakeOrderedAndProject (14)
+   +- HashAggregate (13)
+      +- Exchange (12)
+         +- HashAggregate (11)
+            +- BroadcastHashJoin LeftSemi BuildRight (10)
+               :- Filter (2)
+               :  +- BatchScan demo.bronze.events_raw (1)
+               +- BroadcastExchange (9)
+                  +- HashAggregate (8)
+                     +- Exchange (7)
+                        +- HashAggregate (6)
+                           +- Project (5)
+                              +- Filter (4)
+                                 +- BatchScan demo.bronze.users_raw (3)
+
+
+(1) BatchScan demo.bronze.events_raw
+Output [4]: [event_type#1744, amount#1746, region#1747, dt#1748]
+demo.bronze.events_raw (branch=null) [filters=dt IS NOT NULL, dt >= '2025-02-01', dt < '2025-08-01', groupedBy=]
+
+(2) Filter
+Input [4]: [event_type#1744, amount#1746, region#1747, dt#1748]
+Condition : ((isnotnull(dt#1748) AND (dt#1748 >= 2025-02-01)) AND (dt#1748 < 2025-08-01))
+
+(3) BatchScan demo.bronze.users_raw
+Output [4]: [region#1753, signup_date#1754, tier#1755, is_active#1756]
+demo.bronze.users_raw (branch=null) [filters=tier IS NOT NULL, is_active IS NOT NULL, signup_date IS NOT NULL, tier = 'enterprise', is_active = true, signup_date < 20089, groupedBy=]
+
+(4) Filter
+Input [4]: [region#1753, signup_date#1754, tier#1755, is_active#1756]
+Condition : (((((isnotnull(tier#1755) AND isnotnull(is_active#1756)) AND isnotnull(signup_date#1754)) AND (tier#1755 = enterprise)) AND is_active#1756) AND (signup_date#1754 < 2025-01-01))
+
+(5) Project
+Output [1]: [region#1753]
+Input [4]: [region#1753, signup_date#1754, tier#1755, is_active#1756]
+
+(6) HashAggregate
+Input [1]: [region#1753]
+Keys [1]: [region#1753]
+Functions: []
+Aggregate Attributes: []
+Results [1]: [region#1753]
+
+(7) Exchange
+Input [1]: [region#1753]
+Arguments: hashpartitioning(region#1753, 200), ENSURE_REQUIREMENTS, [plan_id=2026]
+
+(8) HashAggregate
+Input [1]: [region#1753]
+Keys [1]: [region#1753]
+Functions: []
+Aggregate Attributes: []
+Results [1]: [region#1753]
+
+(9) BroadcastExchange
+Input [1]: [region#1753]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=2029]
+
+(10) BroadcastHashJoin
+Left keys [1]: [region#1747]
+Right keys [1]: [region#1753]
+Join type: LeftSemi
+Join condition: None
+
+(11) HashAggregate
+Input [4]: [event_type#1744, amount#1746, region#1747, dt#1748]
+Keys [3]: [dt#1748, region#1747, event_type#1744]
+Functions [2]: [partial_count(1), partial_sum(amount#1746)]
+Aggregate Attributes [3]: [count#1776L, sum#1777, isEmpty#1778]
+Results [6]: [dt#1748, region#1747, event_type#1744, count#1779L, sum#1780, isEmpty#1781]
+
+(12) Exchange
+Input [6]: [dt#1748, region#1747, event_type#1744, count#1779L, sum#1780, isEmpty#1781]
+Arguments: hashpartitioning(dt#1748, region#1747, event_type#1744, 200), ENSURE_REQUIREMENTS, [plan_id=2033]
+
+(13) HashAggregate
+Input [6]: [dt#1748, region#1747, event_type#1744, count#1779L, sum#1780, isEmpty#1781]
+Keys [3]: [dt#1748, region#1747, event_type#1744]
+Functions [2]: [count(1), sum(amount#1746)]
+Aggregate Attributes [2]: [count(1)#1749L, sum(amount#1746)#1767]
+Results [5]: [dt#1748, region#1747, event_type#1744, count(1)#1749L AS event_count#1733L, sum(amount#1746)#1767 AS revenue#1734]
+
+(14) TakeOrderedAndProject
+Input [5]: [dt#1748, region#1747, event_type#1744, event_count#1733L, revenue#1734]
+Arguments: 100, [revenue#1734 DESC NULLS LAST], [dt#1748, region#1747, event_type#1744, event_count#1733L, revenue#1734]
+
+(15) AdaptiveSparkPlan
+Output [5]: [dt#1748, region#1747, event_type#1744, event_count#1733L, revenue#1734]
+Arguments: isFinalPlan=false
+
+
+Time taken: 0.193 seconds, Fetched 1 row(s)
+2025-03-23	us-west	click	343	94446.43
+2025-04-23	eu-west	purchase	342	93286.86
+2025-05-12	us-west	page_view	343	93100.78
+2025-02-16	us-west	add_to_cart	343	92708.50
+2025-06-02	eu-west	page_view	343	92223.67
+2025-04-04	eu-east	add_to_cart	343	92213.34
+2025-05-08	eu-west	purchase	343	91947.27
+2025-02-02	eu-west	add_to_cart	342	91931.21
+2025-05-19	eu-east	purchase	343	91428.92
+2025-06-12	eu-west	click	342	91219.68
+2025-02-02	eu-west	page_view	343	91209.96
+2025-02-22	eu-west	add_to_cart	342	91048.70
+2025-06-13	eu-east	page_view	343	91047.42
+2025-02-18	eu-east	click	343	90860.34
+2025-04-20	ap-south	add_to_cart	343	90811.61
+2025-06-16	us-west	page_view	342	90746.38
+2025-05-10	ap-south	add_to_cart	343	90735.71
+2025-03-11	ap-south	page_view	342	90646.97
+2025-06-10	us-east	click	343	90591.37
+2025-04-24	eu-east	page_view	342	90550.27
+2025-02-02	eu-west	purchase	342	90525.11
+2025-03-14	eu-west	add_to_cart	342	90522.30
+2025-07-01	us-west	page_view	342	90498.41
+2025-02-23	eu-east	add_to_cart	343	90475.99
+2025-07-06	us-west	click	342	90471.73
+2025-05-30	ap-south	add_to_cart	343	90446.06
+2025-05-09	eu-east	purchase	342	90445.27
+2025-04-12	us-west	click	343	90394.03
+2025-07-09	ap-south	add_to_cart	343	90312.53
+2025-04-05	ap-south	add_to_cart	343	90293.01
+2025-07-02	eu-west	add_to_cart	343	90251.77
+2025-05-05	ap-south	purchase	342	90239.02
+2025-05-20	ap-south	purchase	343	90223.73
+2025-06-02	eu-west	purchase	342	90211.00
+2025-07-06	us-west	page_view	342	90205.67
+2025-04-29	eu-east	add_to_cart	343	90191.85
+2025-07-04	ap-south	add_to_cart	342	90168.55
+2025-02-12	eu-west	page_view	342	90098.63
+2025-02-04	ap-south	page_view	342	90087.81
+2025-06-21	us-west	page_view	343	90069.39
+2025-05-26	us-east	click	343	90037.62
+2025-02-01	us-west	click	342	90024.22
+2025-06-12	eu-west	page_view	342	89968.26
+2025-07-25	us-east	page_view	342	89919.21
+2025-03-17	us-east	purchase	343	89882.25
+2025-03-22	us-east	page_view	343	89866.60
+2025-04-07	us-west	page_view	343	89865.29
+2025-07-31	us-west	purchase	343	89856.30
+2025-05-18	eu-west	add_to_cart	343	89805.89
+2025-02-15	us-east	purchase	342	89717.10
+2025-03-07	us-east	add_to_cart	343	89638.22
+2025-04-19	eu-east	page_view	343	89625.04
+2025-02-28	eu-east	purchase	343	89622.92
+2025-02-04	ap-south	click	342	89604.49
+2025-05-14	eu-east	add_to_cart	343	89584.69
+2025-02-17	eu-west	purchase	343	89577.01
+2025-04-18	eu-west	add_to_cart	342	89564.32
+2025-02-07	eu-west	purchase	342	89559.00
+2025-06-24	ap-south	add_to_cart	343	89543.61
+2025-04-13	eu-west	page_view	342	89517.90
+2025-06-09	ap-south	add_to_cart	342	89491.98
+2025-03-12	us-east	page_view	342	89485.32
+2025-06-04	ap-south	purchase	343	89373.85
+2025-04-26	us-east	purchase	343	89348.86
+2025-03-19	eu-west	click	343	89341.61
+2025-06-20	us-east	add_to_cart	343	89341.23
+2025-07-19	ap-south	click	342	89270.50
+2025-05-15	ap-south	page_view	342	89244.49
+2025-07-22	eu-west	click	342	89226.31
+2025-04-18	eu-west	click	342	89219.25
+2025-03-15	eu-east	click	343	89218.22
+2025-07-30	us-east	purchase	343	89211.34
+2025-03-04	eu-west	add_to_cart	343	89168.02
+2025-05-09	eu-east	page_view	343	89167.54
+2025-02-18	eu-east	purchase	342	89157.07
+2025-05-19	eu-east	click	342	89140.19
+2025-02-17	eu-west	add_to_cart	342	89109.76
+2025-07-04	ap-south	purchase	342	89099.66
+2025-03-20	eu-east	purchase	343	89089.79
+2025-06-15	us-east	add_to_cart	343	89086.74
+2025-04-14	eu-east	purchase	343	89084.37
+2025-03-24	eu-west	purchase	343	89059.33
+2025-07-24	ap-south	purchase	342	89019.03
+2025-06-08	eu-east	purchase	343	88975.05
+2025-05-30	ap-south	purchase	342	88942.48
+2025-04-09	eu-east	add_to_cart	343	88903.24
+2025-06-27	eu-west	purchase	342	88888.03
+2025-03-08	us-west	click	342	88864.56
+2025-05-06	us-east	page_view	342	88828.68
+2025-03-01	ap-south	purchase	343	88826.57
+2025-05-30	ap-south	click	343	88823.46
+2025-06-10	us-east	add_to_cart	342	88802.54
+2025-06-29	ap-south	add_to_cart	342	88800.83
+2025-05-23	eu-west	page_view	342	88795.01
+2025-05-25	ap-south	purchase	342	88789.04
+2025-07-17	eu-west	purchase	342	88785.43
+2025-03-27	us-east	add_to_cart	343	88750.98
+2025-04-27	us-west	purchase	342	88744.01
+2025-03-13	us-west	purchase	343	88736.51
+Time taken: 0.914 seconds, Fetched 100 row(s)
+2025-07-03	eu-east	page_view	343	88727.64
+Time taken: 0.123 seconds, Fetched 1 row(s)
+== Physical Plan ==
+AdaptiveSparkPlan (20)
++- TakeOrderedAndProject (19)
+   +- HashAggregate (18)
+      +- Exchange (17)
+         +- HashAggregate (16)
+            +- HashAggregate (15)
+               +- Exchange (14)
+                  +- HashAggregate (13)
+                     +- Project (12)
+                        +- BroadcastHashJoin Inner BuildRight (11)
+                           :- Filter (2)
+                           :  +- BatchScan demo.bronze.events_raw (1)
+                           +- BroadcastExchange (10)
+                              +- BroadcastHashJoin LeftSemi BuildRight (9)
+                                 :- Filter (4)
+                                 :  +- BatchScan demo.bronze.products_raw (3)
+                                 +- BroadcastExchange (8)
+                                    +- Project (7)
+                                       +- Filter (6)
+                                          +- BatchScan demo.bronze.products_raw (5)
+
+
+(1) BatchScan demo.bronze.events_raw
+Output [4]: [user_id#1849, product_id#1850, amount#1853, dt#1855]
+demo.bronze.events_raw (branch=null) [filters=dt IS NOT NULL, dt >= '2025-01-15', dt < '2025-05-15', product_id IS NOT NULL, groupedBy=]
+
+(2) Filter
+Input [4]: [user_id#1849, product_id#1850, amount#1853, dt#1855]
+Condition : (((isnotnull(dt#1855) AND (dt#1855 >= 2025-01-15)) AND (dt#1855 < 2025-05-15)) AND isnotnull(product_id#1850))
+
+(3) BatchScan demo.bronze.products_raw
+Output [2]: [product_id#1856, category#1858]
+demo.bronze.products_raw (branch=null) [filters=product_id IS NOT NULL, groupedBy=]
+
+(4) Filter
+Input [2]: [product_id#1856, category#1858]
+Condition : isnotnull(product_id#1856)
+
+(5) BatchScan demo.bronze.products_raw
+Output [3]: [category#1867, price#1869, is_active#1872]
+demo.bronze.products_raw (branch=null) [filters=price IS NOT NULL, is_active IS NOT NULL, price > 100.00, is_active = true, groupedBy=]
+
+(6) Filter
+Input [3]: [category#1867, price#1869, is_active#1872]
+Condition : (((isnotnull(price#1869) AND isnotnull(is_active#1872)) AND (price#1869 > 100.00)) AND is_active#1872)
+
+(7) Project
+Output [1]: [category#1867]
+Input [3]: [category#1867, price#1869, is_active#1872]
+
+(8) BroadcastExchange
+Input [1]: [category#1867]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=2323]
+
+(9) BroadcastHashJoin
+Left keys [1]: [category#1858]
+Right keys [1]: [category#1867]
+Join type: LeftSemi
+Join condition: None
+
+(10) BroadcastExchange
+Input [2]: [product_id#1856, category#1858]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=2326]
+
+(11) BroadcastHashJoin
+Left keys [1]: [product_id#1850]
+Right keys [1]: [product_id#1856]
+Join type: Inner
+Join condition: None
+
+(12) Project
+Output [4]: [user_id#1849, amount#1853, dt#1855, category#1858]
+Input [6]: [user_id#1849, product_id#1850, amount#1853, dt#1855, product_id#1856, category#1858]
+
+(13) HashAggregate
+Input [4]: [user_id#1849, amount#1853, dt#1855, category#1858]
+Keys [3]: [category#1858, dt#1855, user_id#1849]
+Functions [2]: [partial_count(1), partial_sum(amount#1853)]
+Aggregate Attributes [2]: [count(1)#1864L, sum(amount#1853)#1888]
+Results [6]: [category#1858, dt#1855, user_id#1849, count#1900L, sum#1903, isEmpty#1904]
+
+(14) Exchange
+Input [6]: [category#1858, dt#1855, user_id#1849, count#1900L, sum#1903, isEmpty#1904]
+Arguments: hashpartitioning(category#1858, dt#1855, user_id#1849, 200), ENSURE_REQUIREMENTS, [plan_id=2331]
+
+(15) HashAggregate
+Input [6]: [category#1858, dt#1855, user_id#1849, count#1900L, sum#1903, isEmpty#1904]
+Keys [3]: [category#1858, dt#1855, user_id#1849]
+Functions [2]: [merge_count(1), merge_sum(amount#1853)]
+Aggregate Attributes [2]: [count(1)#1864L, sum(amount#1853)#1888]
+Results [6]: [category#1858, dt#1855, user_id#1849, count#1900L, sum#1903, isEmpty#1904]
+
+(16) HashAggregate
+Input [6]: [category#1858, dt#1855, user_id#1849, count#1900L, sum#1903, isEmpty#1904]
+Keys [2]: [category#1858, dt#1855]
+Functions [3]: [merge_count(1), merge_sum(amount#1853), partial_count(distinct user_id#1849)]
+Aggregate Attributes [3]: [count(1)#1864L, sum(amount#1853)#1888, count(user_id#1849)#1889L]
+Results [6]: [category#1858, dt#1855, count#1900L, sum#1903, isEmpty#1904, count#1907L]
+
+(17) Exchange
+Input [6]: [category#1858, dt#1855, count#1900L, sum#1903, isEmpty#1904, count#1907L]
+Arguments: hashpartitioning(category#1858, dt#1855, 200), ENSURE_REQUIREMENTS, [plan_id=2335]
+
+(18) HashAggregate
+Input [6]: [category#1858, dt#1855, count#1900L, sum#1903, isEmpty#1904, count#1907L]
+Keys [2]: [category#1858, dt#1855]
+Functions [3]: [count(1), sum(amount#1853), count(distinct user_id#1849)]
+Aggregate Attributes [3]: [count(1)#1864L, sum(amount#1853)#1888, count(user_id#1849)#1889L]
+Results [5]: [category#1858, dt#1855, count(1)#1864L AS event_count#1839L, sum(amount#1853)#1888 AS total_revenue#1840, count(user_id#1849)#1889L AS unique_users#1841L]
+
+(19) TakeOrderedAndProject
+Input [5]: [category#1858, dt#1855, event_count#1839L, total_revenue#1840, unique_users#1841L]
+Arguments: 50, [total_revenue#1840 DESC NULLS LAST], [category#1858, dt#1855, event_count#1839L, total_revenue#1840, unique_users#1841L]
+
+(20) AdaptiveSparkPlan
+Output [5]: [category#1858, dt#1855, event_count#1839L, total_revenue#1840, unique_users#1841L]
+Arguments: isFinalPlan=false
+
+
+Books	2025-01-24	685	181253.80	100
+Sports	2025-02-17	685	180466.27	46
+Books	2025-05-09	685	179793.45	100
+Electronics	2025-04-05	685	179599.84	100
+Home	2025-04-12	685	178864.75	46
+Sports	2025-04-18	685	178837.08	46
+Books	2025-01-29	685	178766.62	100
+Sports	2025-02-02	685	178456.93	46
+Books	2025-02-23	685	178306.15	100
+Home	2025-03-23	685	177694.57	46
+Clothing	2025-03-02	685	177522.27	1
+Sports	2025-05-03	685	177486.99	46
+Home	2025-05-12	685	177251.28	46
+Home	2025-02-01	685	176911.93	46
+Books	2025-02-18	685	176508.61	100
+Books	2025-04-09	685	176356.30	100
+Sports	2025-03-24	685	176277.34	46
+Sports	2025-02-12	685	176233.46	46
+Books	2025-03-25	685	175411.53	100
+Books	2025-05-14	685	175349.73	100
+Books	2025-04-24	685	175064.55	100
+Sports	2025-05-08	685	175023.78	46
+Clothing	2025-05-06	685	175011.05	1
+Books	2025-03-20	685	174582.37	100
+Sports	2025-01-18	685	174458.43	46
+Clothing	2025-03-07	685	174457.73	1
+Clothing	2025-03-12	685	174402.49	1
+Books	2025-03-15	685	174353.16	100
+Books	2025-04-19	685	174341.82	100
+Electronics	2025-05-05	685	174318.22	100
+Electronics	2025-02-14	685	174121.90	100
+Electronics	2025-03-11	685	174062.00	100
+Clothing	2025-03-17	685	173970.22	1
+Clothing	2025-01-26	685	173951.50	1
+Sports	2025-01-28	685	173474.97	46
+Home	2025-02-16	685	173424.41	46
+Home	2025-04-17	685	173384.01	46
+Home	2025-03-18	685	173286.95	46
+Clothing	2025-02-10	685	173157.40	1
+Electronics	2025-02-04	685	173032.62	100
+Home	2025-05-07	685	173021.30	46
+Home	2025-03-13	685	173007.93	46
+Sports	2025-04-08	685	173003.64	46
+Sports	2025-03-04	685	172962.68	46
+Home	2025-04-27	685	172909.86	46
+Clothing	2025-05-11	685	172672.86	1
+Electronics	2025-04-30	685	172583.87	100
+Clothing	2025-04-21	685	172478.25	1
+Books	2025-03-05	685	172399.05	100
+Home	2025-03-28	685	172024.43	46
+Time taken: 2.303 seconds, Fetched 50 row(s)
+Time taken: 0.14 seconds, Fetched 1 row(s)
+== Physical Plan ==
+AdaptiveSparkPlan (23)
++- TakeOrderedAndProject (22)
+   +- HashAggregate (21)
+      +- Exchange (20)
+         +- HashAggregate (19)
+            +- HashAggregate (18)
+               +- Exchange (17)
+                  +- HashAggregate (16)
+                     +- Project (15)
+                        +- BroadcastHashJoin Inner BuildRight (14)
+                           :- Project (9)
+                           :  +- BroadcastHashJoin Inner BuildRight (8)
+                           :     :- Project (3)
+                           :     :  +- Filter (2)
+                           :     :     +- BatchScan demo.bronze.events_raw (1)
+                           :     +- BroadcastExchange (7)
+                           :        +- Project (6)
+                           :           +- Filter (5)
+                           :              +- BatchScan demo.bronze.users_raw (4)
+                           +- BroadcastExchange (13)
+                              +- Project (12)
+                                 +- Filter (11)
+                                    +- BatchScan demo.bronze.products_raw (10)
+
+
+(1) BatchScan demo.bronze.events_raw
+Output [5]: [user_id#2030, product_id#2031, event_type#2032, amount#2034, dt#2036]
+demo.bronze.events_raw (branch=null) [filters=event_type IS NOT NULL, dt IS NOT NULL, event_type = 'purchase', dt >= '2025-03-01', dt < '2025-09-01', user_id IS NOT NULL, product_id IS NOT NULL, groupedBy=]
+
+(2) Filter
+Input [5]: [user_id#2030, product_id#2031, event_type#2032, amount#2034, dt#2036]
+Condition : ((((((isnotnull(event_type#2032) AND isnotnull(dt#2036)) AND (event_type#2032 = purchase)) AND (dt#2036 >= 2025-03-01)) AND (dt#2036 < 2025-09-01)) AND isnotnull(user_id#2030)) AND isnotnull(product_id#2031))
+
+(3) Project
+Output [4]: [user_id#2030, product_id#2031, amount#2034, dt#2036]
+Input [5]: [user_id#2030, product_id#2031, event_type#2032, amount#2034, dt#2036]
+
+(4) BatchScan demo.bronze.users_raw
+Output [3]: [user_id#2037, region#2040, is_active#2043]
+demo.bronze.users_raw (branch=null) [filters=is_active IS NOT NULL, is_active = true, user_id IS NOT NULL, groupedBy=]
+
+(5) Filter
+Input [3]: [user_id#2037, region#2040, is_active#2043]
+Condition : ((isnotnull(is_active#2043) AND is_active#2043) AND isnotnull(user_id#2037))
+
+(6) Project
+Output [2]: [user_id#2037, region#2040]
+Input [3]: [user_id#2037, region#2040, is_active#2043]
+
+(7) BroadcastExchange
+Input [2]: [user_id#2037, region#2040]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, true] as bigint)),false), [plan_id=2758]
+
+(8) BroadcastHashJoin
+Left keys [1]: [user_id#2030]
+Right keys [1]: [user_id#2037]
+Join type: Inner
+Join condition: None
+
+(9) Project
+Output [5]: [user_id#2030, product_id#2031, amount#2034, dt#2036, region#2040]
+Input [6]: [user_id#2030, product_id#2031, amount#2034, dt#2036, user_id#2037, region#2040]
+
+(10) BatchScan demo.bronze.products_raw
+Output [3]: [product_id#2044, category#2046, is_active#2051]
+demo.bronze.products_raw (branch=null) [filters=is_active IS NOT NULL, is_active = true, product_id IS NOT NULL, groupedBy=]
+
+(11) Filter
+Input [3]: [product_id#2044, category#2046, is_active#2051]
+Condition : ((isnotnull(is_active#2051) AND is_active#2051) AND isnotnull(product_id#2044))
+
+(12) Project
+Output [2]: [product_id#2044, category#2046]
+Input [3]: [product_id#2044, category#2046, is_active#2051]
+
+(13) BroadcastExchange
+Input [2]: [product_id#2044, category#2046]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, true] as bigint)),false), [plan_id=2762]
+
+(14) BroadcastHashJoin
+Left keys [1]: [product_id#2031]
+Right keys [1]: [product_id#2044]
+Join type: Inner
+Join condition: None
+
+(15) Project
+Output [5]: [user_id#2030, amount#2034, dt#2036, region#2040, category#2046]
+Input [7]: [user_id#2030, product_id#2031, amount#2034, dt#2036, region#2040, product_id#2044, category#2046]
+
+(16) HashAggregate
+Input [5]: [user_id#2030, amount#2034, dt#2036, region#2040, category#2046]
+Keys [4]: [region#2040, category#2046, dt#2036, user_id#2030]
+Functions [3]: [partial_count(1), partial_sum(amount#2034), partial_avg(UnscaledValue(amount#2034))]
+Aggregate Attributes [3]: [count(1)#2052L, sum(amount#2034)#2053, avg(UnscaledValue(amount#2034))#2054]
+Results [9]: [region#2040, category#2046, dt#2036, user_id#2030, count#2083L, sum#2086, isEmpty#2087, sum#2090, count#2091L]
+
+(17) Exchange
+Input [9]: [region#2040, category#2046, dt#2036, user_id#2030, count#2083L, sum#2086, isEmpty#2087, sum#2090, count#2091L]
+Arguments: hashpartitioning(region#2040, category#2046, dt#2036, user_id#2030, 200), ENSURE_REQUIREMENTS, [plan_id=2767]
+
+(18) HashAggregate
+Input [9]: [region#2040, category#2046, dt#2036, user_id#2030, count#2083L, sum#2086, isEmpty#2087, sum#2090, count#2091L]
+Keys [4]: [region#2040, category#2046, dt#2036, user_id#2030]
+Functions [3]: [merge_count(1), merge_sum(amount#2034), merge_avg(UnscaledValue(amount#2034))]
+Aggregate Attributes [3]: [count(1)#2052L, sum(amount#2034)#2053, avg(UnscaledValue(amount#2034))#2054]
+Results [9]: [region#2040, category#2046, dt#2036, user_id#2030, count#2083L, sum#2086, isEmpty#2087, sum#2090, count#2091L]
+
+(19) HashAggregate
+Input [9]: [region#2040, category#2046, dt#2036, user_id#2030, count#2083L, sum#2086, isEmpty#2087, sum#2090, count#2091L]
+Keys [3]: [region#2040, category#2046, dt#2036]
+Functions [4]: [merge_count(1), merge_sum(amount#2034), merge_avg(UnscaledValue(amount#2034)), partial_count(distinct user_id#2030)]
+Aggregate Attributes [4]: [count(1)#2052L, sum(amount#2034)#2053, avg(UnscaledValue(amount#2034))#2054, count(user_id#2030)#2055L]
+Results [9]: [region#2040, category#2046, dt#2036, count#2083L, sum#2086, isEmpty#2087, sum#2090, count#2091L, count#2094L]
+
+(20) Exchange
+Input [9]: [region#2040, category#2046, dt#2036, count#2083L, sum#2086, isEmpty#2087, sum#2090, count#2091L, count#2094L]
+Arguments: hashpartitioning(region#2040, category#2046, dt#2036, 200), ENSURE_REQUIREMENTS, [plan_id=2771]
+
+(21) HashAggregate
+Input [9]: [region#2040, category#2046, dt#2036, count#2083L, sum#2086, isEmpty#2087, sum#2090, count#2091L, count#2094L]
+Keys [3]: [region#2040, category#2046, dt#2036]
+Functions [4]: [count(1), sum(amount#2034), avg(UnscaledValue(amount#2034)), count(distinct user_id#2030)]
+Aggregate Attributes [4]: [count(1)#2052L, sum(amount#2034)#2053, avg(UnscaledValue(amount#2034))#2054, count(user_id#2030)#2055L]
+Results [7]: [region#2040, category#2046, dt#2036, count(1)#2052L AS event_count#2020L, sum(amount#2034)#2053 AS revenue#2021, cast((avg(UnscaledValue(amount#2034))#2054 / 100.0) as decimal(14,6)) AS avg_order_value#2022, count(user_id#2030)#2055L AS unique_users#2023L]
+
+(22) TakeOrderedAndProject
+Input [7]: [region#2040, category#2046, dt#2036, event_count#2020L, revenue#2021, avg_order_value#2022, unique_users#2023L]
+Arguments: 100, [revenue#2021 DESC NULLS LAST], [region#2040, category#2046, dt#2036, event_count#2020L, revenue#2021, avg_order_value#2022, unique_users#2023L]
+
+(23) AdaptiveSparkPlan
+Output [7]: [region#2040, category#2046, dt#2036, event_count#2020L, revenue#2021, avg_order_value#2022, unique_users#2023L]
+Arguments: isFinalPlan=false
+
+
+us-east	Home	2025-06-11	137	37709.03	275.248394	2
+us-east	Home	2025-04-27	137	37517.16	273.847883	2
+us-east	Home	2025-03-18	137	36366.10	265.445985	2
+us-east	Home	2025-07-31	137	36052.60	263.157664	2
+us-east	Home	2025-07-16	137	35737.26	260.855912	2
+us-east	Home	2025-07-11	137	35483.78	259.005693	2
+us-east	Home	2025-03-13	137	35384.74	258.282774	2
+us-east	Home	2025-03-28	138	35371.79	256.317319	2
+us-east	Home	2025-06-16	137	35129.21	256.417591	2
+us-east	Home	2025-04-22	137	35101.17	256.212920	2
+us-east	Home	2025-03-23	137	34961.78	255.195474	2
+us-east	Home	2025-07-01	137	34852.44	254.397372	2
+us-east	Home	2025-06-01	138	34683.57	251.330217	2
+us-east	Home	2025-04-12	136	34664.41	254.885368	2
+us-east	Home	2025-04-07	137	34539.81	252.115401	2
+us-east	Home	2025-07-06	138	34447.63	249.620507	2
+us-east	Home	2025-08-15	137	34340.96	250.663942	2
+us-east	Home	2025-06-06	137	34289.80	250.290511	2
+us-east	Home	2025-04-02	137	34093.03	248.854234	2
+us-east	Home	2025-08-30	137	34084.76	248.793869	2
+us-east	Home	2025-05-27	137	33984.24	248.060146	2
+us-east	Home	2025-05-07	137	33868.58	247.215912	2
+us-east	Home	2025-05-12	137	33811.99	246.802847	2
+us-east	Home	2025-08-05	137	33463.19	244.256861	2
+us-east	Home	2025-06-26	137	33308.70	243.129197	2
+us-east	Home	2025-04-17	137	33177.26	242.169781	2
+us-east	Home	2025-07-26	137	32784.77	239.304891	2
+us-east	Home	2025-05-17	136	32769.00	240.948529	2
+Time taken: 0.845 seconds, Fetched 100 row(s)
+us-east	Home	2025-07-21	136	32689.51	240.364044	2
+us-east	Home	2025-03-08	137	32625.58	238.142920	2
+us-east	Home	2025-05-22	137	32430.07	236.715839	2
+us-east	Home	2025-06-21	137	32371.53	236.288540	2
+us-east	Home	2025-08-10	137	32356.01	236.175255	2
+us-east	Home	2025-08-20	137	32184.30	234.921898	2
+us-east	Home	2025-03-03	137	32045.83	233.911168	2
+us-east	Home	2025-05-02	137	31852.91	232.502993	2
+us-east	Home	2025-08-25	136	31117.84	228.807647	2
+us-east	Clothing	2025-07-15	69	20105.80	291.388406	1
+us-east	Clothing	2025-03-07	69	19096.53	276.761304	1
+us-east	Clothing	2025-03-02	69	18893.80	273.823188	1
+us-east	Clothing	2025-08-24	69	18686.99	270.825942	1
+us-east	Clothing	2025-06-25	68	18569.89	273.086618	1
+us-east	Clothing	2025-04-11	69	18388.84	266.504928	1
+us-east	Clothing	2025-03-17	68	18353.55	269.905147	1
+us-east	Clothing	2025-05-16	69	18112.88	262.505507	1
+us-east	Clothing	2025-03-27	68	18072.51	265.772206	1
+us-east	Clothing	2025-08-14	69	18053.09	261.638986	1
+us-east	Clothing	2025-07-30	68	18029.81	265.144265	1
+us-east	Clothing	2025-07-20	69	18029.40	261.295652	1
+us-east	Clothing	2025-04-21	68	17927.81	263.644265	1
+us-east	Clothing	2025-05-11	69	17658.94	255.926667	1
+us-east	Clothing	2025-05-31	68	17596.35	258.769853	1
+us-east	Clothing	2025-07-05	68	17492.11	257.236912	1
+us-east	Clothing	2025-06-20	69	17486.58	253.428696	1
+us-east	Clothing	2025-06-30	68	17437.81	256.438382	1
+us-east	Clothing	2025-06-15	69	17393.54	252.080290	1
+us-east	Clothing	2025-08-29	68	17364.36	255.358235	1
+us-east	Clothing	2025-04-01	69	17201.23	249.293188	1
+us-east	Clothing	2025-04-26	68	17113.75	251.672794	1
+us-east	Clothing	2025-08-04	68	16978.70	249.686765	1
+us-east	Clothing	2025-06-05	69	16966.51	245.891449	1
+us-east	Clothing	2025-05-26	68	16909.66	248.671471	1
+us-east	Clothing	2025-04-16	68	16870.27	248.092206	1
+us-east	Clothing	2025-05-06	69	16852.77	244.243043	1
+us-east	Clothing	2025-07-10	69	16724.17	242.379275	1
+us-east	Clothing	2025-08-09	68	16682.12	245.325294	1
+us-east	Clothing	2025-03-12	69	16411.29	237.844783	1
+us-east	Clothing	2025-05-01	68	16364.51	240.654559	1
+us-east	Clothing	2025-04-06	69	16325.00	236.594203	1
+us-east	Clothing	2025-05-21	68	16296.20	239.650000	1
+us-east	Clothing	2025-08-19	69	16202.22	234.814783	1
+us-east	Clothing	2025-03-22	68	16114.90	236.983824	1
+us-east	Clothing	2025-06-10	69	16083.10	233.088406	1
+us-east	Clothing	2025-07-25	68	15886.63	233.626912	1
+eu-west	Books	2025-05-29	14	5027.44	359.102857	2
+eu-west	Electronics	2025-03-01	14	4901.43	350.102143	2
+us-east	Books	2025-05-04	14	4768.59	340.613571	2
+eu-west	Books	2025-05-19	14	4657.62	332.687143	2
+eu-west	Books	2025-03-10	14	4651.97	332.283571	2
+us-east	Books	2025-08-17	14	4515.56	322.540000	2
+us-west	Books	2025-04-14	14	4488.03	320.573571	2
+us-east	Books	2025-04-19	14	4475.96	319.711429	2
+us-west	Books	2025-04-29	14	4466.44	319.031429	2
+eu-west	Electronics	2025-05-30	14	4452.09	318.006429	2
+us-east	Books	2025-06-13	14	4431.54	316.538571	2
+eu-west	Electronics	2025-08-23	14	4403.27	314.519286	2
+us-east	Books	2025-07-08	13	4401.26	338.558462	2
+us-west	Books	2025-07-28	14	4364.48	311.748571	2
+eu-west	Electronics	2025-08-13	14	4276.21	305.443571	2
+eu-west	Electronics	2025-07-04	14	4252.93	303.780714	2
+us-east	Books	2025-03-25	14	4248.85	303.489286	2
+eu-west	Books	2025-08-22	14	4186.15	299.010714	2
+eu-west	Electronics	2025-05-20	14	4155.20	296.800000	2
+us-east	Books	2025-06-08	13	4148.60	319.123077	2
+us-east	Electronics	2025-07-04	13	4147.12	319.009231	2
+us-east	Books	2025-03-30	14	4123.53	294.537857	2
+us-east	Books	2025-08-07	14	4099.97	292.855000	2
+eu-west	Books	2025-04-24	14	4095.70	292.550000	2
+us-east	Electronics	2025-04-25	14	4091.18	292.227143	2
+us-east	Books	2025-06-03	14	4075.48	291.105714	2
+Time taken: 0.069 seconds, Fetched 1 row(s)
+== Physical Plan ==
+AdaptiveSparkPlan (13)
++- TakeOrderedAndProject (12)
+   +- Project (11)
+      +- Window (10)
+         +- Sort (9)
+            +- Window (8)
+               +- Sort (7)
+                  +- Exchange (6)
+                     +- Window (5)
+                        +- Sort (4)
+                           +- Exchange (3)
+                              +- Filter (2)
+                                 +- BatchScan demo.bronze.events_raw (1)
+
+
+(1) BatchScan demo.bronze.events_raw
+Output [5]: [user_id#2256, event_type#2258, amount#2260, region#2261, dt#2262]
+demo.bronze.events_raw (branch=null) [filters=dt IS NOT NULL, amount IS NOT NULL, dt >= '2025-05-01', dt < '2025-08-01', amount > 25.00, groupedBy=]
+
+(2) Filter
+Input [5]: [user_id#2256, event_type#2258, amount#2260, region#2261, dt#2262]
+Condition : ((((isnotnull(dt#2262) AND isnotnull(amount#2260)) AND (dt#2262 >= 2025-05-01)) AND (dt#2262 < 2025-08-01)) AND (amount#2260 > 25.00))
+
+(3) Exchange
+Input [5]: [user_id#2256, event_type#2258, amount#2260, region#2261, dt#2262]
+Arguments: hashpartitioning(user_id#2256, 200), ENSURE_REQUIREMENTS, [plan_id=3171]
+
+(4) Sort
+Input [5]: [user_id#2256, event_type#2258, amount#2260, region#2261, dt#2262]
+Arguments: [user_id#2256 ASC NULLS FIRST, dt#2262 ASC NULLS FIRST], false, 0
+
+(5) Window
+Input [5]: [user_id#2256, event_type#2258, amount#2260, region#2261, dt#2262]
+Arguments: [sum(amount#2260) windowspecdefinition(user_id#2256, dt#2262 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, unboundedpreceding$(), currentrow$())) AS cumulative_spend#2247], [user_id#2256], [dt#2262 ASC NULLS FIRST]
+
+(6) Exchange
+Input [6]: [user_id#2256, event_type#2258, amount#2260, region#2261, dt#2262, cumulative_spend#2247]
+Arguments: hashpartitioning(region#2261, 200), ENSURE_REQUIREMENTS, [plan_id=3175]
+
+(7) Sort
+Input [6]: [user_id#2256, event_type#2258, amount#2260, region#2261, dt#2262, cumulative_spend#2247]
+Arguments: [region#2261 ASC NULLS FIRST, amount#2260 DESC NULLS LAST], false, 0
+
+(8) Window
+Input [6]: [user_id#2256, event_type#2258, amount#2260, region#2261, dt#2262, cumulative_spend#2247]
+Arguments: [rank(amount#2260) windowspecdefinition(region#2261, amount#2260 DESC NULLS LAST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS region_rank#2249], [region#2261], [amount#2260 DESC NULLS LAST]
+
+(9) Sort
+Input [7]: [user_id#2256, event_type#2258, amount#2260, region#2261, dt#2262, cumulative_spend#2247, region_rank#2249]
+Arguments: [user_id#2256 ASC NULLS FIRST, region#2261 ASC NULLS FIRST], false, 0
+
+(10) Window
+Input [7]: [user_id#2256, event_type#2258, amount#2260, region#2261, dt#2262, cumulative_spend#2247, region_rank#2249]
+Arguments: [count(1) windowspecdefinition(user_id#2256, region#2261, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS user_region_events#2248L], [user_id#2256, region#2261]
+
+(11) Project
+Output [8]: [user_id#2256, dt#2262, region#2261, event_type#2258, amount#2260, cumulative_spend#2247, user_region_events#2248L, region_rank#2249]
+Input [8]: [user_id#2256, event_type#2258, amount#2260, region#2261, dt#2262, cumulative_spend#2247, region_rank#2249, user_region_events#2248L]
+
+(12) TakeOrderedAndProject
+Input [8]: [user_id#2256, dt#2262, region#2261, event_type#2258, amount#2260, cumulative_spend#2247, user_region_events#2248L, region_rank#2249]
+Arguments: 500, [user_id#2256 ASC NULLS FIRST, dt#2262 ASC NULLS FIRST], [user_id#2256, dt#2262, region#2261, event_type#2258, amount#2260, cumulative_spend#2247, user_region_events#2248L, region_rank#2249]
+
+(13) AdaptiveSparkPlan
+Output [8]: [user_id#2256, dt#2262, region#2261, event_type#2258, amount#2260, cumulative_spend#2247, user_region_events#2248L, region_rank#2249]
+Arguments: isFinalPlan=false
+
+
+1	2025-05-01	us-east	click	321.25	333315.65	24752	9248
+1	2025-05-01	us-east	page_view	141.63	333315.65	24752	18698
+1	2025-05-01	us-east	purchase	321.16	333315.65	24752	9258
+1	2025-05-01	us-east	page_view	321.75	333315.65	24752	9216
+1	2025-05-01	us-east	purchase	320.47	333315.65	24752	9284
+1	2025-05-01	us-east	purchase	499.32	333315.65	24752	36
+1	2025-05-01	us-east	click	320.27	333315.65	24752	9293
+1	2025-05-01	us-east	purchase	498.72	333315.65	24752	61
+1	2025-05-01	us-east	click	320.12	333315.65	24752	9302
+1	2025-05-01	us-east	purchase	498.25	333315.65	24752	83
+1	2025-05-01	us-east	add_to_cart	320.01	333315.65	24752	9307
+1	2025-05-01	us-east	click	497.80	333315.65	24752	104
+1	2025-05-01	us-east	click	319.55	333315.65	24752	9330
+1	2025-05-01	us-east	purchase	497.67	333315.65	24752	113
+1	2025-05-01	us-east	add_to_cart	319.49	333315.65	24752	9332
+1	2025-05-01	us-east	page_view	497.51	333315.65	24752	124
+1	2025-05-01	us-east	add_to_cart	319.31	333315.65	24752	9344
+1	2025-05-01	us-east	purchase	496.63	333315.65	24752	160
+1	2025-05-01	us-east	page_view	318.87	333315.65	24752	9373
+1	2025-05-01	us-east	purchase	496.36	333315.65	24752	170
+1	2025-05-01	us-east	page_view	318.28	333315.65	24752	9399
+1	2025-05-01	us-east	page_view	495.90	333315.65	24752	196
+1	2025-05-01	us-east	add_to_cart	316.81	333315.65	24752	9455
+1	2025-05-01	us-east	add_to_cart	495.38	333315.65	24752	221
+1	2025-05-01	us-east	page_view	316.35	333315.65	24752	9481
+1	2025-05-01	us-east	add_to_cart	494.87	333315.65	24752	246
+1	2025-05-01	us-east	purchase	315.54	333315.65	24752	9541
+1	2025-05-01	us-east	page_view	493.67	333315.65	24752	308
+1	2025-05-01	us-east	page_view	315.54	333315.65	24752	9541
+1	2025-05-01	us-east	click	493.63	333315.65	24752	312
+1	2025-05-01	us-east	click	315.54	333315.65	24752	9541
+1	2025-05-01	us-east	click	493.12	333315.65	24752	340
+1	2025-05-01	us-east	page_view	315.17	333315.65	24752	9558
+1	2025-05-01	us-east	purchase	492.33	333315.65	24752	376
+1	2025-05-01	us-east	page_view	315.13	333315.65	24752	9561
+1	2025-05-01	us-east	click	490.69	333315.65	24752	456
+1	2025-05-01	us-east	add_to_cart	314.88	333315.65	24752	9578
+1	2025-05-01	us-east	page_view	489.36	333315.65	24752	512
+1	2025-05-01	us-east	click	314.69	333315.65	24752	9589
+1	2025-05-01	us-east	purchase	486.78	333315.65	24752	672
+1	2025-05-01	us-east	add_to_cart	314.49	333315.65	24752	9600
+1	2025-05-01	us-east	page_view	485.56	333315.65	24752	751
+1	2025-05-01	us-east	purchase	314.41	333315.65	24752	9604
+1	2025-05-01	us-east	click	485.02	333315.65	24752	782
+1	2025-05-01	us-east	click	313.95	333315.65	24752	9628
+1	2025-05-01	us-east	purchase	484.35	333315.65	24752	812
+1	2025-05-01	us-east	purchase	313.60	333315.65	24752	9643
+1	2025-05-01	us-east	add_to_cart	483.56	333315.65	24752	861
+1	2025-05-01	us-east	click	313.30	333315.65	24752	9662
+1	2025-05-01	us-east	purchase	482.67	333315.65	24752	905
+1	2025-05-01	us-east	page_view	313.10	333315.65	24752	9673
+1	2025-05-01	us-east	page_view	482.39	333315.65	24752	914
+1	2025-05-01	us-east	click	312.88	333315.65	24752	9686
+1	2025-05-01	us-east	page_view	481.75	333315.65	24752	941
+1	2025-05-01	us-east	click	312.62	333315.65	24752	9699
+1	2025-05-01	us-east	click	480.13	333315.65	24752	1012
+1	2025-05-01	us-east	page_view	312.40	333315.65	24752	9716
+1	2025-05-01	us-east	add_to_cart	479.02	333315.65	24752	1063
+1	2025-05-01	us-east	page_view	312.36	333315.65	24752	9717
+1	2025-05-01	us-east	page_view	478.43	333315.65	24752	1095
+1	2025-05-01	us-east	add_to_cart	312.25	333315.65	24752	9722
+1	2025-05-01	us-east	purchase	476.69	333315.65	24752	1171
+1	2025-05-01	us-east	page_view	311.99	333315.65	24752	9737
+1	2025-05-01	us-east	add_to_cart	475.80	333315.65	24752	1216
+1	2025-05-01	us-east	add_to_cart	311.94	333315.65	24752	9740
+1	2025-05-01	us-east	page_view	474.64	333315.65	24752	1280
+1	2025-05-01	us-east	purchase	311.75	333315.65	24752	9752
+1	2025-05-01	us-east	click	473.89	333315.65	24752	1316
+1	2025-05-01	us-east	purchase	311.32	333315.65	24752	9773
+1	2025-05-01	us-east	add_to_cart	473.63	333315.65	24752	1340
+1	2025-05-01	us-east	purchase	310.09	333315.65	24752	9836
+1	2025-05-01	us-east	purchase	473.22	333315.65	24752	1368
+1	2025-05-01	us-east	click	309.54	333315.65	24752	9876
+1	2025-05-01	us-east	page_view	471.95	333315.65	24752	1424
+1	2025-05-01	us-east	add_to_cart	309.39	333315.65	24752	9881
+1	2025-05-01	us-east	click	471.19	333315.65	24752	1466
+1	2025-05-01	us-east	add_to_cart	309.27	333315.65	24752	9884
+1	2025-05-01	us-east	page_view	470.95	333315.65	24752	1487
+1	2025-05-01	us-east	add_to_cart	309.08	333315.65	24752	9892
+1	2025-05-01	us-east	click	470.25	333315.65	24752	1521
+1	2025-05-01	us-east	add_to_cart	309.02	333315.65	24752	9895
+1	2025-05-01	us-east	page_view	468.85	333315.65	24752	1606
+1	2025-05-01	us-east	page_view	308.92	333315.65	24752	9901
+1	2025-05-01	us-east	add_to_cart	468.11	333315.65	24752	1643
+1	2025-05-01	us-east	add_to_cart	308.90	333315.65	24752	9903
+1	2025-05-01	us-east	purchase	467.06	333315.65	24752	1690
+1	2025-05-01	us-east	purchase	308.75	333315.65	24752	9909
+1	2025-05-01	us-east	purchase	465.88	333315.65	24752	1737
+1	2025-05-01	us-east	click	307.82	333315.65	24752	9957
+1	2025-05-01	us-east	purchase	465.54	333315.65	24752	1758
+1	2025-05-01	us-east	purchase	307.15	333315.65	24752	9987
+1	2025-05-01	us-east	click	465.37	333315.65	24752	1766
+1	2025-05-01	us-east	page_view	306.91	333315.65	24752	9998
+1	2025-05-01	us-east	click	465.29	333315.65	24752	1772
+1	2025-05-01	us-east	click	306.76	333315.65	24752	10004
+1	2025-05-01	us-east	purchase	464.58	333315.65	24752	1806
+1	2025-05-01	us-east	add_to_cart	306.36	333315.65	24752	10026
+1	2025-05-01	us-east	add_to_cart	463.84	333315.65	24752	1851
+1	2025-05-01	us-east	add_to_cart	305.80	333315.65	24752	10052
+1	2025-05-01	us-east	page_view	462.87	333315.65	24752	1899
+1	2025-05-01	us-east	click	305.68	333315.65	24752	10061
+1	2025-05-01	us-east	add_to_cart	461.96	333315.65	24752	1942
+1	2025-05-01	us-east	click	305.25	333315.65	24752	10086
+1	2025-05-01	us-east	click	461.19	333315.65	24752	1972
+1	2025-05-01	us-east	add_to_cart	304.63	333315.65	24752	10119
+1	2025-05-01	us-east	page_view	460.14	333315.65	24752	2041
+1	2025-05-01	us-east	purchase	303.37	333315.65	24752	10179
+1	2025-05-01	us-east	purchase	460.04	333315.65	24752	2045
+1	2025-05-01	us-east	purchase	302.95	333315.65	24752	10198
+1	2025-05-01	us-east	click	459.06	333315.65	24752	2105
+1	2025-05-01	us-east	click	301.71	333315.65	24752	10262
+1	2025-05-01	us-east	add_to_cart	458.62	333315.65	24752	2130
+1	2025-05-01	us-east	add_to_cart	300.20	333315.65	24752	10346
+1	2025-05-01	us-east	add_to_cart	457.51	333315.65	24752	2184
+1	2025-05-01	us-east	purchase	299.65	333315.65	24752	10370
+1	2025-05-01	us-east	add_to_cart	457.12	333315.65	24752	2203
+1	2025-05-01	us-east	page_view	299.40	333315.65	24752	10383
+1	2025-05-01	us-east	purchase	456.29	333315.65	24752	2239
+1	2025-05-01	us-east	page_view	299.12	333315.65	24752	10401
+1	2025-05-01	us-east	page_view	455.47	333315.65	24752	2279
+1	2025-05-01	us-east	page_view	298.98	333315.65	24752	10404
+1	2025-05-01	us-east	click	452.94	333315.65	24752	2410
+1	2025-05-01	us-east	page_view	298.77	333315.65	24752	10414
+1	2025-05-01	us-east	add_to_cart	452.17	333315.65	24752	2453
+1	2025-05-01	us-east	add_to_cart	298.46	333315.65	24752	10433
+1	2025-05-01	us-east	purchase	451.75	333315.65	24752	2472
+1	2025-05-01	us-east	page_view	298.33	333315.65	24752	10438
+1	2025-05-01	us-east	add_to_cart	450.54	333315.65	24752	2524
+1	2025-05-01	us-east	page_view	297.63	333315.65	24752	10475
+1	2025-05-01	us-east	click	450.21	333315.65	24752	2544
+1	2025-05-01	us-east	page_view	296.05	333315.65	24752	10551
+1	2025-05-01	us-east	add_to_cart	449.95	333315.65	24752	2557
+1	2025-05-01	us-east	purchase	295.66	333315.65	24752	10575
+1	2025-05-01	us-east	add_to_cart	449.91	333315.65	24752	2559
+1	2025-05-01	us-east	purchase	295.63	333315.65	24752	10577
+1	2025-05-01	us-east	purchase	449.80	333315.65	24752	2565
+1	2025-05-01	us-east	click	295.57	333315.65	24752	10579
+1	2025-05-01	us-east	page_view	448.88	333315.65	24752	2618
+1	2025-05-01	us-east	page_view	295.50	333315.65	24752	10586
+1	2025-05-01	us-east	purchase	447.85	333315.65	24752	2676
+1	2025-05-01	us-east	click	295.46	333315.65	24752	10588
+1	2025-05-01	us-east	purchase	447.33	333315.65	24752	2709
+1	2025-05-01	us-east	purchase	295.31	333315.65	24752	10596
+1	2025-05-01	us-east	add_to_cart	445.03	333315.65	24752	2823
+1	2025-05-01	us-east	purchase	295.18	333315.65	24752	10601
+1	2025-05-01	us-east	purchase	443.80	333315.65	24752	2893
+Time taken: 2.083 seconds, Fetched 500 row(s)
+1	2025-05-01	us-east	add_to_cart	294.38	333315.65	24752	10641
+1	2025-05-01	us-east	add_to_cart	443.52	333315.65	24752	2902
+1	2025-05-01	us-east	purchase	294.35	333315.65	24752	10644
+1	2025-05-01	us-east	purchase	442.58	333315.65	24752	2945
+1	2025-05-01	us-east	add_to_cart	294.11	333315.65	24752	10656
+1	2025-05-01	us-east	add_to_cart	441.24	333315.65	24752	3009
+1	2025-05-01	us-east	page_view	293.54	333315.65	24752	10692
+1	2025-05-01	us-east	add_to_cart	440.73	333315.65	24752	3041
+1	2025-05-01	us-east	purchase	293.06	333315.65	24752	10722
+1	2025-05-01	us-east	purchase	439.63	333315.65	24752	3089
+1	2025-05-01	us-east	add_to_cart	292.32	333315.65	24752	10759
+1	2025-05-01	us-east	purchase	438.37	333315.65	24752	3159
+1	2025-05-01	us-east	add_to_cart	292.18	333315.65	24752	10766
+1	2025-05-01	us-east	page_view	437.95	333315.65	24752	3177
+1	2025-05-01	us-east	add_to_cart	292.05	333315.65	24752	10773
+1	2025-05-01	us-east	page_view	437.60	333315.65	24752	3193
+1	2025-05-01	us-east	page_view	291.78	333315.65	24752	10782
+1	2025-05-01	us-east	click	436.69	333315.65	24752	3240
+1	2025-05-01	us-east	page_view	291.77	333315.65	24752	10784
+1	2025-05-01	us-east	click	436.19	333315.65	24752	3266
+1	2025-05-01	us-east	add_to_cart	291.30	333315.65	24752	10801
+1	2025-05-01	us-east	page_view	436.06	333315.65	24752	3273
+1	2025-05-01	us-east	click	291.25	333315.65	24752	10802
+1	2025-05-01	us-east	click	435.81	333315.65	24752	3285
+1	2025-05-01	us-east	purchase	291.06	333315.65	24752	10811
+1	2025-05-01	us-east	purchase	434.86	333315.65	24752	3329
+1	2025-05-01	us-east	add_to_cart	290.01	333315.65	24752	10871
+1	2025-05-01	us-east	page_view	434.05	333315.65	24752	3367
+1	2025-05-01	us-east	add_to_cart	289.83	333315.65	24752	10881
+1	2025-05-01	us-east	click	433.38	333315.65	24752	3400
+1	2025-05-01	us-east	add_to_cart	289.41	333315.65	24752	10901
+1	2025-05-01	us-east	page_view	433.17	333315.65	24752	3415
+1	2025-05-01	us-east	click	289.26	333315.65	24752	10908
+1	2025-05-01	us-east	click	433.07	333315.65	24752	3422
+1	2025-05-01	us-east	page_view	287.23	333315.65	24752	11009
+1	2025-05-01	us-east	add_to_cart	432.66	333315.65	24752	3445
+1	2025-05-01	us-east	page_view	286.97	333315.65	24752	11026
+1	2025-05-01	us-east	purchase	431.10	333315.65	24752	3524
+1	2025-05-01	us-east	click	286.92	333315.65	24752	11029
+1	2025-05-01	us-east	add_to_cart	428.98	333315.65	24752	3622
+1	2025-05-01	us-east	purchase	286.80	333315.65	24752	11036
+1	2025-05-01	us-east	click	428.22	333315.65	24752	3673
+1	2025-05-01	us-east	page_view	286.58	333315.65	24752	11052
+1	2025-05-01	us-east	click	426.91	333315.65	24752	3745
+1	2025-05-01	us-east	click	286.23	333315.65	24752	11065
+1	2025-05-01	us-east	add_to_cart	425.98	333315.65	24752	3790
+1	2025-05-01	us-east	purchase	285.57	333315.65	24752	11105
+1	2025-05-01	us-east	click	422.76	333315.65	24752	3941
+1	2025-05-01	us-east	purchase	285.30	333315.65	24752	11116
+1	2025-05-01	us-east	page_view	421.44	333315.65	24752	4020
+1	2025-05-01	us-east	add_to_cart	285.04	333315.65	24752	11137
+1	2025-05-01	us-east	page_view	421.36	333315.65	24752	4025
+1	2025-05-01	us-east	purchase	283.70	333315.65	24752	11195
+1	2025-05-01	us-east	page_view	421.10	333315.65	24752	4043
+1	2025-05-01	us-east	add_to_cart	282.99	333315.65	24752	11228
+1	2025-05-01	us-east	click	420.07	333315.65	24752	4102
+1	2025-05-01	us-east	click	282.42	333315.65	24752	11260
+1	2025-05-01	us-east	click	419.24	333315.65	24752	4142
+1	2025-05-01	us-east	click	282.07	333315.65	24752	11274
+1	2025-05-01	us-east	click	418.72	333315.65	24752	4164
+1	2025-05-01	us-east	page_view	282.01	333315.65	24752	11276
+1	2025-05-01	us-east	click	418.58	333315.65	24752	4172
+1	2025-05-01	us-east	add_to_cart	281.27	333315.65	24752	11307
+1	2025-05-01	us-east	click	418.29	333315.65	24752	4193
+1	2025-05-01	us-east	page_view	279.96	333315.65	24752	11375
+1	2025-05-01	us-east	click	417.95	333315.65	24752	4212
+1	2025-05-01	us-east	click	279.18	333315.65	24752	11409
+1	2025-05-01	us-east	page_view	417.50	333315.65	24752	4231
+1	2025-05-01	us-east	add_to_cart	278.93	333315.65	24752	11420
+1	2025-05-01	us-east	add_to_cart	417.18	333315.65	24752	4254
+1	2025-05-01	us-east	page_view	278.29	333315.65	24752	11448
+1	2025-05-01	us-east	add_to_cart	416.62	333315.65	24752	4291
+1	2025-05-01	us-east	add_to_cart	278.10	333315.65	24752	11458
+1	2025-05-01	us-east	page_view	416.45	333315.65	24752	4298
+1	2025-05-01	us-east	click	277.88	333315.65	24752	11463
+1	2025-05-01	us-east	add_to_cart	415.50	333315.65	24752	4346
+1	2025-05-01	us-east	click	277.84	333315.65	24752	11465
+1	2025-05-01	us-east	click	415.39	333315.65	24752	4350
+1	2025-05-01	us-east	click	277.57	333315.65	24752	11482
+1	2025-05-01	us-east	add_to_cart	413.31	333315.65	24752	4437
+1	2025-05-01	us-east	click	277.26	333315.65	24752	11501
+1	2025-05-01	us-east	add_to_cart	412.74	333315.65	24752	4467
+1	2025-05-01	us-east	click	275.46	333315.65	24752	11597
+1	2025-05-01	us-east	add_to_cart	412.11	333315.65	24752	4501
+1	2025-05-01	us-east	add_to_cart	275.12	333315.65	24752	11618
+1	2025-05-01	us-east	page_view	411.23	333315.65	24752	4549
+1	2025-05-01	us-east	add_to_cart	275.01	333315.65	24752	11626
+1	2025-05-01	us-east	page_view	499.75	333315.65	24752	10
+1	2025-05-01	us-east	purchase	274.95	333315.65	24752	11629
+1	2025-05-01	us-east	purchase	408.45	333315.65	24752	4703
+1	2025-05-01	us-east	page_view	274.86	333315.65	24752	11632
+1	2025-05-01	us-east	page_view	408.04	333315.65	24752	4725
+1	2025-05-01	us-east	page_view	274.63	333315.65	24752	11639
+1	2025-05-01	us-east	click	407.72	333315.65	24752	4745
+1	2025-05-01	us-east	click	274.37	333315.65	24752	11650
+1	2025-05-01	us-east	add_to_cart	406.76	333315.65	24752	4798
+1	2025-05-01	us-east	add_to_cart	274.35	333315.65	24752	11653
+1	2025-05-01	us-east	page_view	404.16	333315.65	24752	4918
+1	2025-05-01	us-east	click	274.02	333315.65	24752	11666
+1	2025-05-01	us-east	click	403.84	333315.65	24752	4933
+1	2025-05-01	us-east	purchase	274.00	333315.65	24752	11668
+1	2025-05-01	us-east	click	403.58	333315.65	24752	4955
+1	2025-05-01	us-east	purchase	273.92	333315.65	24752	11670
+1	2025-05-01	us-east	page_view	402.70	333315.65	24752	5002
+1	2025-05-01	us-east	add_to_cart	273.60	333315.65	24752	11687
+1	2025-05-01	us-east	page_view	401.78	333315.65	24752	5042
+1	2025-05-01	us-east	purchase	273.32	333315.65	24752	11699
+1	2025-05-01	us-east	click	401.68	333315.65	24752	5049
+1	2025-05-01	us-east	add_to_cart	273.14	333315.65	24752	11705
+1	2025-05-01	us-east	purchase	401.01	333315.65	24752	5083
+1	2025-05-01	us-east	purchase	272.42	333315.65	24752	11736
+1	2025-05-01	us-east	add_to_cart	399.97	333315.65	24752	5128
+1	2025-05-01	us-east	click	272.00	333315.65	24752	11752
+1	2025-05-01	us-east	purchase	399.16	333315.65	24752	5177
+1	2025-05-01	us-east	page_view	271.60	333315.65	24752	11770
+1	2025-05-01	us-east	add_to_cart	397.22	333315.65	24752	5272
+1	2025-05-01	us-east	click	271.34	333315.65	24752	11789
+1	2025-05-01	us-east	add_to_cart	396.74	333315.65	24752	5302
+1	2025-05-01	us-east	page_view	271.14	333315.65	24752	11803
+1	2025-05-01	us-east	purchase	395.61	333315.65	24752	5359
+1	2025-05-01	us-east	purchase	271.07	333315.65	24752	11807
+1	2025-05-01	us-east	click	394.15	333315.65	24752	5439
+1	2025-05-01	us-east	click	270.78	333315.65	24752	11822
+1	2025-05-01	us-east	page_view	392.90	333315.65	24752	5505
+1	2025-05-01	us-east	click	268.88	333315.65	24752	11916
+1	2025-05-01	us-east	add_to_cart	391.52	333315.65	24752	5563
+1	2025-05-01	us-east	add_to_cart	268.45	333315.65	24752	11946
+1	2025-05-01	us-east	click	391.01	333315.65	24752	5585
+1	2025-05-01	us-east	page_view	267.87	333315.65	24752	11983
+1	2025-05-01	us-east	page_view	390.70	333315.65	24752	5599
+1	2025-05-01	us-east	add_to_cart	267.79	333315.65	24752	11987
+1	2025-05-01	us-east	click	390.44	333315.65	24752	5613
+1	2025-05-01	us-east	click	267.33	333315.65	24752	12011
+1	2025-05-01	us-east	page_view	390.23	333315.65	24752	5626
+1	2025-05-01	us-east	click	266.43	333315.65	24752	12051
+1	2025-05-01	us-east	purchase	388.63	333315.65	24752	5711
+1	2025-05-01	us-east	page_view	265.88	333315.65	24752	12076
+1	2025-05-01	us-east	click	386.03	333315.65	24752	5833
+1	2025-05-01	us-east	page_view	264.92	333315.65	24752	12140
+1	2025-05-01	us-east	add_to_cart	385.48	333315.65	24752	5864
+1	2025-05-01	us-east	purchase	264.78	333315.65	24752	12144
+1	2025-05-01	us-east	add_to_cart	385.40	333315.65	24752	5869
+1	2025-05-01	us-east	click	264.60	333315.65	24752	12153
+1	2025-05-01	us-east	purchase	385.25	333315.65	24752	5883
+1	2025-05-01	us-east	purchase	264.57	333315.65	24752	12155
+1	2025-05-01	us-east	click	384.59	333315.65	24752	5914
+1	2025-05-01	us-east	add_to_cart	264.47	333315.65	24752	12162
+1	2025-05-01	us-east	click	384.18	333315.65	24752	5940
+1	2025-05-01	us-east	page_view	263.95	333315.65	24752	12188
+1	2025-05-01	us-east	click	383.74	333315.65	24752	5978
+1	2025-05-01	us-east	page_view	263.24	333315.65	24752	12226
+1	2025-05-01	us-east	click	383.19	333315.65	24752	6000
+1	2025-05-01	us-east	click	263.00	333315.65	24752	12239
+1	2025-05-01	us-east	add_to_cart	382.16	333315.65	24752	6050
+1	2025-05-01	us-east	click	262.85	333315.65	24752	12249
+1	2025-05-01	us-east	purchase	380.78	333315.65	24752	6121
+1	2025-05-01	us-east	click	262.61	333315.65	24752	12256
+1	2025-05-01	us-east	click	380.49	333315.65	24752	6141
+1	2025-05-01	us-east	page_view	261.62	333315.65	24752	12293
+1	2025-05-01	us-east	page_view	379.36	333315.65	24752	6202
+1	2025-05-01	us-east	purchase	261.53	333315.65	24752	12297
+1	2025-05-01	us-east	page_view	379.20	333315.65	24752	6210
+1	2025-05-01	us-east	page_view	261.51	333315.65	24752	12299
+1	2025-05-01	us-east	page_view	378.95	333315.65	24752	6221
+1	2025-05-01	us-east	add_to_cart	261.32	333315.65	24752	12308
+1	2025-05-01	us-east	add_to_cart	377.44	333315.65	24752	6298
+1	2025-05-01	us-east	add_to_cart	261.01	333315.65	24752	12324
+1	2025-05-01	us-east	add_to_cart	376.72	333315.65	24752	6337
+1	2025-05-01	us-east	add_to_cart	260.95	333315.65	24752	12329
+1	2025-05-01	us-east	purchase	376.00	333315.65	24752	6379
+1	2025-05-01	us-east	purchase	260.94	333315.65	24752	12330
+1	2025-05-01	us-east	purchase	375.43	333315.65	24752	6403
+1	2025-05-01	us-east	click	260.91	333315.65	24752	12331
+1	2025-05-01	us-east	click	375.18	333315.65	24752	6419
+1	2025-05-01	us-east	purchase	260.39	333315.65	24752	12357
+1	2025-05-01	us-east	purchase	374.71	333315.65	24752	6445
+1	2025-05-01	us-east	add_to_cart	260.15	333315.65	24752	12375
+1	2025-05-01	us-east	add_to_cart	373.52	333315.65	24752	6497
+1	2025-05-01	us-east	purchase	259.95	333315.65	24752	12391
+1	2025-05-01	us-east	add_to_cart	372.69	333315.65	24752	6538
+1	2025-05-01	us-east	purchase	259.89	333315.65	24752	12394
+1	2025-05-01	us-east	add_to_cart	371.94	333315.65	24752	6584
+1	2025-05-01	us-east	add_to_cart	259.55	333315.65	24752	12414
+1	2025-05-01	us-east	click	371.54	333315.65	24752	6610
+1	2025-05-01	us-east	page_view	259.24	333315.65	24752	12434
+1	2025-05-01	us-east	click	370.22	333315.65	24752	6688
+1	2025-05-01	us-east	purchase	258.86	333315.65	24752	12449
+1	2025-05-01	us-east	page_view	369.54	333315.65	24752	6724
+1	2025-05-01	us-east	click	258.22	333315.65	24752	12483
+1	2025-05-01	us-east	page_view	368.92	333315.65	24752	6751
+1	2025-05-01	us-east	click	257.91	333315.65	24752	12505
+1	2025-05-01	us-east	page_view	367.95	333315.65	24752	6796
+1	2025-05-01	us-east	purchase	257.87	333315.65	24752	12507
+1	2025-05-01	us-east	page_view	367.32	333315.65	24752	6832
+1	2025-05-01	us-east	page_view	257.79	333315.65	24752	12511
+1	2025-05-01	us-east	add_to_cart	366.07	333315.65	24752	6886
+1	2025-05-01	us-east	purchase	257.24	333315.65	24752	12538
+1	2025-05-01	us-east	purchase	365.37	333315.65	24752	6919
+1	2025-05-01	us-east	add_to_cart	256.96	333315.65	24752	12553
+1	2025-05-01	us-east	add_to_cart	364.51	333315.65	24752	6964
+1	2025-05-01	us-east	page_view	256.89	333315.65	24752	12560
+1	2025-05-01	us-east	page_view	363.38	333315.65	24752	7039
+1	2025-05-01	us-east	add_to_cart	256.84	333315.65	24752	12564
+1	2025-05-01	us-east	click	362.97	333315.65	24752	7063
+1	2025-05-01	us-east	purchase	256.02	333315.65	24752	12602
+1	2025-05-01	us-east	add_to_cart	362.37	333315.65	24752	7102
+1	2025-05-01	us-east	page_view	255.93	333315.65	24752	12608
+1	2025-05-01	us-east	click	362.12	333315.65	24752	7115
+1	2025-05-01	us-east	click	255.82	333315.65	24752	12612
+1	2025-05-01	us-east	purchase	361.08	333315.65	24752	7166
+1	2025-05-01	us-east	click	255.66	333315.65	24752	12619
+1	2025-05-01	us-east	click	360.02	333315.65	24752	7230
+1	2025-05-01	us-east	purchase	255.20	333315.65	24752	12644
+1	2025-05-01	us-east	purchase	358.96	333315.65	24752	7289
+1	2025-05-01	us-east	page_view	255.20	333315.65	24752	12644
+1	2025-05-01	us-east	add_to_cart	358.10	333315.65	24752	7341
+1	2025-05-01	us-east	click	255.02	333315.65	24752	12659
+1	2025-05-01	us-east	click	356.87	333315.65	24752	7413
+1	2025-05-01	us-east	page_view	254.93	333315.65	24752	12664
+1	2025-05-01	us-east	click	355.86	333315.65	24752	7478
+1	2025-05-01	us-east	purchase	254.31	333315.65	24752	12688
+1	2025-05-01	us-east	add_to_cart	355.33	333315.65	24752	7499
+1	2025-05-01	us-east	page_view	254.18	333315.65	24752	12696
+1	2025-05-01	us-east	click	354.56	333315.65	24752	7546
+1	2025-05-01	us-east	purchase	252.63	333315.65	24752	12767
+1	2025-05-01	us-east	add_to_cart	353.75	333315.65	24752	7589
+1	2025-05-01	us-east	purchase	252.45	333315.65	24752	12778
+1	2025-05-01	us-east	click	353.29	333315.65	24752	7606
+1	2025-05-01	us-east	purchase	252.30	333315.65	24752	12784
+1	2025-05-01	us-east	click	352.34	333315.65	24752	7650
+1	2025-05-01	us-east	add_to_cart	251.49	333315.65	24752	12822
+1	2025-05-01	us-east	page_view	352.22	333315.65	24752	7656
+1	2025-05-01	us-east	add_to_cart	251.24	333315.65	24752	12837
+1	2025-05-01	us-east	purchase	351.31	333315.65	24752	7702
+1	2025-05-01	us-east	page_view	250.89	333315.65	24752	12857
+1	2025-05-01	us-east	purchase	350.83	333315.65	24752	7731
+1	2025-05-01	us-east	page_view	250.42	333315.65	24752	12875
+1	2025-05-01	us-east	click	349.46	333315.65	24752	7800
+1	2025-05-01	us-east	click	250.40	333315.65	24752	12876
+1	2025-05-01	us-east	click	348.23	333315.65	24752	7868
+1	2025-05-01	us-east	page_view	250.05	333315.65	24752	12890
+1	2025-05-01	us-east	page_view	347.45	333315.65	24752	7911
+1	2025-05-01	us-east	click	249.40	333315.65	24752	12923
+1	2025-05-01	us-east	purchase	346.98	333315.65	24752	7940
+1	2025-05-01	us-east	click	248.24	333315.65	24752	12984
+1	2025-05-01	us-east	purchase	345.84	333315.65	24752	7988
+1	2025-05-01	us-east	page_view	248.04	333315.65	24752	12996
+1	2025-05-01	us-east	page_view	345.38	333315.65	24752	8008
+1	2025-05-01	us-east	purchase	247.84	333315.65	24752	13004
+1	2025-05-01	us-east	page_view	344.49	333315.65	24752	8052
+1	2025-05-01	us-east	add_to_cart	246.68	333315.65	24752	13046
+1	2025-05-01	us-east	click	344.12	333315.65	24752	8073
+1	2025-05-01	us-east	add_to_cart	246.57	333315.65	24752	13056
+1	2025-05-01	us-east	purchase	343.76	333315.65	24752	8091
+1	2025-05-01	us-east	purchase	245.53	333315.65	24752	13099
+1	2025-05-01	us-east	click	342.90	333315.65	24752	8136
+1	2025-05-01	us-east	add_to_cart	244.56	333315.65	24752	13146
+1	2025-05-01	us-east	add_to_cart	342.16	333315.65	24752	8160
+1	2025-05-01	us-east	page_view	243.56	333315.65	24752	13202
+1	2025-05-01	us-east	click	341.98	333315.65	24752	8172
+1	2025-05-01	us-east	purchase	243.43	333315.65	24752	13209
+1	2025-05-01	us-east	click	341.49	333315.65	24752	8204
+1	2025-05-01	us-east	purchase	243.35	333315.65	24752	13213
+1	2025-05-01	us-east	add_to_cart	340.57	333315.65	24752	8252
+1	2025-05-01	us-east	page_view	243.12	333315.65	24752	13227
+1	2025-05-01	us-east	purchase	339.72	333315.65	24752	8304
+1	2025-05-01	us-east	add_to_cart	241.66	333315.65	24752	13302
+1	2025-05-01	us-east	click	339.24	333315.65	24752	8333
+1	2025-05-01	us-east	page_view	241.64	333315.65	24752	13303
+1	2025-05-01	us-east	page_view	338.49	333315.65	24752	8371
+1	2025-05-01	us-east	add_to_cart	241.33	333315.65	24752	13324
+1	2025-05-01	us-east	page_view	338.23	333315.65	24752	8383
+1	2025-05-01	us-east	click	241.12	333315.65	24752	13333
+1	2025-05-01	us-east	add_to_cart	337.96	333315.65	24752	8405
+1	2025-05-01	us-east	click	241.02	333315.65	24752	13338
+1	2025-05-01	us-east	purchase	337.12	333315.65	24752	8453
+1	2025-05-01	us-east	purchase	240.56	333315.65	24752	13374
+1	2025-05-01	us-east	page_view	336.66	333315.65	24752	8472
+1	2025-05-01	us-east	page_view	240.50	333315.65	24752	13377
+1	2025-05-01	us-east	page_view	336.36	333315.65	24752	8487
+1	2025-05-01	us-east	purchase	239.88	333315.65	24752	13408
+1	2025-05-01	us-east	click	335.69	333315.65	24752	8519
+1	2025-05-01	us-east	click	239.77	333315.65	24752	13410
+1	2025-05-01	us-east	page_view	335.51	333315.65	24752	8525
+1	2025-05-01	us-east	purchase	238.76	333315.65	24752	13448
+1	2025-05-01	us-east	click	334.90	333315.65	24752	8549
+1	2025-05-01	us-east	click	238.72	333315.65	24752	13451
+1	2025-05-01	us-east	click	334.01	333315.65	24752	8600
+1	2025-05-01	us-east	click	238.61	333315.65	24752	13458
+1	2025-05-01	us-east	page_view	333.17	333315.65	24752	8639
+1	2025-05-01	us-east	purchase	238.37	333315.65	24752	13472
+1	2025-05-01	us-east	click	332.72	333315.65	24752	8669
+1	2025-05-01	us-east	page_view	237.76	333315.65	24752	13493
+1	2025-05-01	us-east	page_view	332.30	333315.65	24752	8694
+1	2025-05-01	us-east	page_view	237.45	333315.65	24752	13511
+1	2025-05-01	us-east	page_view	330.90	333315.65	24752	8752
+1	2025-05-01	us-east	page_view	236.56	333315.65	24752	13554
+1	2025-05-01	us-east	page_view	330.38	333315.65	24752	8779
+1	2025-05-01	us-east	click	235.90	333315.65	24752	13594
+1	2025-05-01	us-east	add_to_cart	329.66	333315.65	24752	8811
+1	2025-05-01	us-east	click	235.83	333315.65	24752	13601
+1	2025-05-01	us-east	add_to_cart	328.76	333315.65	24752	8854
+1	2025-05-01	us-east	click	235.64	333315.65	24752	13611
+1	2025-05-01	us-east	click	327.87	333315.65	24752	8900
+1	2025-05-01	us-east	page_view	234.62	333315.65	24752	13671
+1	2025-05-01	us-east	purchase	327.01	333315.65	24752	8938
+1	2025-05-01	us-east	page_view	234.05	333315.65	24752	13697
+1	2025-05-01	us-east	purchase	326.49	333315.65	24752	8972
+1	2025-05-01	us-east	purchase	234.04	333315.65	24752	13698
+1	2025-05-01	us-east	purchase	325.93	333315.65	24752	9004
+1	2025-05-01	us-east	add_to_cart	233.26	333315.65	24752	13734
+1	2025-05-01	us-east	add_to_cart	324.77	333315.65	24752	9062
+1	2025-05-01	us-east	purchase	233.24	333315.65	24752	13737
+1	2025-05-01	us-east	click	324.30	333315.65	24752	9087
+1	2025-05-01	us-east	click	233.08	333315.65	24752	13748
+1	2025-05-01	us-east	page_view	323.41	333315.65	24752	9122
+1	2025-05-01	us-east	click	232.81	333315.65	24752	13763
+1	2025-05-01	us-east	click	322.97	333315.65	24752	9144
+1	2025-05-01	us-east	purchase	232.56	333315.65	24752	13787
+1	2025-05-01	us-east	add_to_cart	322.61	333315.65	24752	9163
+1	2025-05-01	us-east	purchase	232.55	333315.65	24752	13789
+1	2025-05-01	us-east	page_view	322.18	333315.65	24752	9192
+1	2025-05-01	us-east	purchase	232.44	333315.65	24752	13795
+1	2025-05-01	us-east	page_view	229.01	333315.65	24752	13987
+1	2025-05-01	us-east	add_to_cart	141.95	333315.65	24752	18677
+1	2025-05-01	us-east	add_to_cart	227.57	333315.65	24752	14053
+1	2025-05-01	us-east	add_to_cart	499.38	333315.65	24752	29
+1	2025-05-01	us-east	page_view	227.49	333315.65	24752	14057
+1	2025-05-01	us-east	page_view	498.37	333315.65	24752	75
+1	2025-05-01	us-east	click	227.46	333315.65	24752	14059
+1	2025-05-01	us-east	add_to_cart	497.67	333315.65	24752	113
+1	2025-05-01	us-east	page_view	227.25	333315.65	24752	14070
+1	2025-05-01	us-east	page_view	497.19	333315.65	24752	140
+1	2025-05-01	us-east	click	227.23	333315.65	24752	14071
+1	2025-05-01	us-east	page_view	496.16	333315.65	24752	182
+1	2025-05-01	us-east	add_to_cart	225.93	333315.65	24752	14132
+1	2025-05-01	us-east	page_view	495.07	333315.65	24752	236
+1	2025-05-01	us-east	page_view	225.79	333315.65	24752	14146
+1	2025-05-01	us-east	page_view	493.63	333315.65	24752	312
+1	2025-05-01	us-east	page_view	225.66	333315.65	24752	14153
+1	2025-05-01	us-east	page_view	492.54	333315.65	24752	367
+1	2025-05-01	us-east	purchase	225.33	333315.65	24752	14170
+1	2025-05-01	us-east	purchase	490.04	333315.65	24752	487
+1	2025-05-01	us-east	purchase	224.55	333315.65	24752	14216
+1	2025-05-01	us-east	click	485.70	333315.65	24752	739
+1	2025-05-01	us-east	purchase	224.02	333315.65	24752	14243
+1	2025-05-01	us-east	add_to_cart	484.83	333315.65	24752	793
+1	2025-05-01	us-east	page_view	223.80	333315.65	24752	14257
+1	2025-05-01	us-east	add_to_cart	482.97	333315.65	24752	893
+1	2025-05-01	us-east	purchase	223.09	333315.65	24752	14291
+1	2025-05-01	us-east	page_view	482.05	333315.65	24752	931
+1	2025-05-01	us-east	page_view	222.63	333315.65	24752	14313
+1	2025-05-01	us-east	page_view	479.85	333315.65	24752	1030
+1	2025-05-01	us-east	click	222.50	333315.65	24752	14320
+Time taken: 0.095 seconds, Fetched 1 row(s)
+== Physical Plan ==
+AdaptiveSparkPlan (10)
++- HashAggregate (9)
+   +- Exchange (8)
+      +- HashAggregate (7)
+         +- HashAggregate (6)
+            +- Exchange (5)
+               +- HashAggregate (4)
+                  +- Project (3)
+                     +- Filter (2)
+                        +- BatchScan demo.bronze.events_raw (1)
+
+
+(1) BatchScan demo.bronze.events_raw
+Output [3]: [user_id#2334, amount#2338, dt#2340]
+demo.bronze.events_raw (branch=null) [filters=dt IS NOT NULL, dt >= '2025-01-01', dt < '2025-04-01', groupedBy=]
+
+(2) Filter
+Input [3]: [user_id#2334, amount#2338, dt#2340]
+Condition : ((isnotnull(dt#2340) AND (dt#2340 >= 2025-01-01)) AND (dt#2340 < 2025-04-01))
+
+(3) Project
+Output [2]: [user_id#2334, amount#2338]
+Input [3]: [user_id#2334, amount#2338, dt#2340]
+
+(4) HashAggregate
+Input [2]: [user_id#2334, amount#2338]
+Keys [1]: [user_id#2334]
+Functions [2]: [partial_count(1), partial_sum(amount#2338)]
+Aggregate Attributes [2]: [count(1)#2341L, sum(amount#2338)#2342]
+Results [4]: [user_id#2334, count#2353L, sum#2356, isEmpty#2357]
+
+(5) Exchange
+Input [4]: [user_id#2334, count#2353L, sum#2356, isEmpty#2357]
+Arguments: hashpartitioning(user_id#2334, 200), ENSURE_REQUIREMENTS, [plan_id=3383]
+
+(6) HashAggregate
+Input [4]: [user_id#2334, count#2353L, sum#2356, isEmpty#2357]
+Keys [1]: [user_id#2334]
+Functions [2]: [merge_count(1), merge_sum(amount#2338)]
+Aggregate Attributes [2]: [count(1)#2341L, sum(amount#2338)#2342]
+Results [4]: [user_id#2334, count#2353L, sum#2356, isEmpty#2357]
+
+(7) HashAggregate
+Input [4]: [user_id#2334, count#2353L, sum#2356, isEmpty#2357]
+Keys: []
+Functions [3]: [merge_count(1), merge_sum(amount#2338), partial_count(distinct user_id#2334)]
+Aggregate Attributes [3]: [count(1)#2341L, sum(amount#2338)#2342, count(user_id#2334)#2343L]
+Results [4]: [count#2353L, sum#2356, isEmpty#2357, count#2360L]
+
+(8) Exchange
+Input [4]: [count#2353L, sum#2356, isEmpty#2357, count#2360L]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=3387]
+
+(9) HashAggregate
+Input [4]: [count#2353L, sum#2356, isEmpty#2357, count#2360L]
+Keys: []
+Functions [3]: [count(1), sum(amount#2338), count(distinct user_id#2334)]
+Aggregate Attributes [3]: [count(1)#2341L, sum(amount#2338)#2342, count(user_id#2334)#2343L]
+Results [3]: [count(1)#2341L AS total_events#2325L, sum(amount#2338)#2342 AS total_revenue#2326, count(user_id#2334)#2343L AS unique_users#2327L]
+
+(10) AdaptiveSparkPlan
+Output [3]: [total_events#2325L, total_revenue#2326, unique_users#2327L]
+Arguments: isFinalPlan=false
+
+
+123299	30858235.82	621
+Time taken: 2.142 seconds, Fetched 1 row(s)

@@ -1,0 +1,36 @@
+=== PERFORMANCE COMPARISON: AQE vs Non-AQE ===
+
+AQE ENABLED (spark.sql.adaptive.enabled=true):
+- Physical Plan: AdaptiveSparkPlan isFinalPlan=false
+- Partitioning: Dynamic (coalesces small partitions)
+- Shuffle: Optimized (skew-aware)
+- Time: ~18.2 seconds (first run with UI startup)
+
+AQE DISABLED (spark.sql.adaptive.enabled=false):
+- Physical Plan: Static TakeOrderedAndProject
+- Partitioning: Fixed 200 partitions
+- Shuffle: Standard hashpartitioning
+- Time: ~16.7 seconds (first run with UI startup)
+
+KEY DIFFERENCES:
+1. AQE shows "AdaptiveSparkPlan isFinalPlan=false" in physical plan
+2. AQE dynamically coalesces partitions (reduces small files)
+3. AQE handles skew joins automatically
+4. Non-AQE uses fixed 200 partitions regardless of data size
+
+MEDALLION LAYER RESULTS:
+- Bronze: 214,486 rows (raw CSV data)
+- Silver: 214,486 rows (cleaned, AQE applied)
+- Gold: 143,174 rows (aggregated by institution)
+
+TOP INSTITUTIONS (Gold Layer):
+1. Universal Technical Institute of Arizona Inc - 1,902 completers
+2. Lincoln College of Technology-Denver - 1,646 completers
+3. Lincoln College of Technology-Grand Prairie - 1,646 completers
+4. Lincoln College of Technology-Indianapolis - 1,646 completers
+5. Lincoln College of Technology-Nashville - 1,646 completers
+
+SPARK UI ACCESS:
+- URL: http://localhost:4040 (follows redirect)
+- Look for "AdaptiveSparkPlan" in Stages tab
+- Check Executors tab for task distribution
